@@ -15,6 +15,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700;800&family=Yellowtail&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=8">
+  <!-- Season 6: sunset photo behind the home page headline (the picture is images/hero-sunset.png) -->
+  <style>
+    .hero {
+      background:
+        linear-gradient(90deg, rgba(36, 8, 60, .6) 0%, rgba(60, 12, 80, .25) 45%, rgba(60, 12, 80, 0) 75%),
+        linear-gradient(0deg, rgba(27, 11, 51, .45) 0%, transparent 30%),
+        url("images/hero-sunset.png") center / cover no-repeat, #b4359a !important;
+    }
+    .hero::after { display: none !important; }
+    /* Season 6 logo on the right */
+    .hero-logo { width: min(460px, 100%) !important; }
+    @media (max-width: 980px) { .hero-logo { width: min(300px, 75%) !important; } }
+  </style>
 </head>
 <body data-page="home">
   <header class="site-header">
@@ -50,7 +63,7 @@
             <a class="btn btn-ghost" href="/schedule">View Schedule</a>
           </div>
         </div>
-      <img class="hero-logo" src="images/season6-logo.png" alt="Metroball Winnipeg logo">
+      <img class="hero-logo" src="images/season6-logo.png" alt="Metroball Season 6">
       </div>
     </section>
 
