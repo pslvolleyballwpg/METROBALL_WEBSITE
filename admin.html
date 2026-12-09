@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin | Metroball Winnipeg</title>
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/admin.css?v=5">
+</head>
+<body class="admin-body">
+
+  <!-- Login -->
+  <div class="login" id="login">
+    <form class="login-box" id="login-form">
+      <img src="images/logo.png" alt="Metroball Winnipeg">
+      <h1>Admin Login</h1>
+      <input type="password" id="login-pass" placeholder="Password" autocomplete="current-password" required>
+      <button class="btn btn-red" type="submit">Log In</button>
+      <p class="login-err" id="login-err">Wrong password.</p>
+      <a href="index.html">← Back to website</a>
+    </form>
+  </div>
+
+  <!-- App -->
+  <div class="admin-shell" id="app" hidden>
+    <aside class="admin-side">
+      <a class="admin-brand" href="index.html" title="View website">
+        <img src="images/logo.png" alt="">
+        <span>Metroball<small>Admin</small></span>
+      </a>
+      <nav class="admin-nav" id="admin-nav">
+        <a href="#publish" data-tab="publish">🏠 Dashboard &amp; Publish</a>
+        <a href="#seasons" data-tab="seasons">📅 Seasons</a>
+        <a href="#divisions" data-tab="divisions">🗂️ Divisions</a>
+        <a href="#teams" data-tab="teams">🏀 Teams &amp; Rosters</a>
+        <a href="#players" data-tab="players">👤 Players &amp; Stats</a>
+        <a href="#games" data-tab="games">🗓️ Games &amp; Scores</a>
+        <a href="#gallery" data-tab="gallery">🖼️ Gallery</a>
+        <a href="#sponsors" data-tab="sponsors">🤝 Sponsors</a>
+        <a href="#registrations" data-tab="registrations">📝 Registrations</a>
+        <a href="#news" data-tab="news">📰 News</a>
+        <a href="#league" data-tab="league">⚙️ League Settings</a>
+      </nav>
+      <div class="admin-side-foot">
+        <a href="index.html" target="_blank">View website ↗</a>
+        <button class="link-btn" data-act="logout">Log out</button>
+      </div>
+    </aside>
+    <main class="admin-main">
+      <div class="admin-status" id="status"></div>
+      <div id="content"></div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- loads the newest league data (skips the browser cache) -->
+  <script>document.write('<script src="js/data.js?v=' + Date.now() + '"><\/script>');</script>
+  <script src="js/store.js?v=5"></script>
+  <script src="js/forms.js?v=5"></script>
+  <script src="js/admin.js?v=5"></script>
+</body>
+</html>

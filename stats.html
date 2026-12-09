@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Player Stats | Metroball Winnipeg</title>
+  <meta name="description" content="Metroball Winnipeg league leaders and player statistics.">
+  <meta property="og:title" content="Player Stats | Metroball Winnipeg">
+  <meta property="og:description" content="Metroball Winnipeg league leaders and player statistics.">
+  <meta property="og:image" content="images/logo.png">
+  <meta name="theme-color" content="#0b0f2b">
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=5">
+</head>
+<body data-page="stats">
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html" aria-label="Metroball Winnipeg home">
+        <img src="images/logo.png" alt="Metroball Winnipeg logo">
+        <span class="brand-text">Metroball<small>Winnipeg</small></span>
+      </a>
+      <button class="menu-btn" aria-label="Open menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav class="nav" aria-label="Main">
+        <a href="index.html" data-page="home">Home</a>
+        <a href="schedule.html" data-page="schedule">Schedule</a>
+        <a href="standings.html" data-page="standings">Standings</a>
+        <a href="teams.html" data-page="teams">Teams</a>
+        <a href="stats.html" data-page="stats">Stats</a>
+        <a href="gallery.html" data-page="gallery">Gallery</a>
+        <a href="register.html" data-page="register" class="cta">Register</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="container">
+      <div class="eyebrow"><span class="stars">★★★</span> <span data-league="season"></span></div>
+      <h1>Player Stats</h1>
+      <p>League leaders and full stats for every player. Click a column to sort.</p>
+    </div>
+  </section>
+
+  <main class="block">
+    <div class="container">
+      <div class="filters"><select class="season-select" aria-label="Season"></select></div>
+      <div class="leader-grid" id="leaders"></div>
+      <div class="section-head"><h2>All Players</h2></div>
+      <div class="filters">
+        <input id="stats-search" type="search" placeholder="Search players…" aria-label="Search players">
+        <select id="stats-team" aria-label="Filter by team"></select>
+      </div>
+      <div id="stats-table"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <img src="images/logo.png" alt="Metroball Winnipeg">
+          <p>Winnipeg's Filipino Intertown Basketball League. Community, competition and real bragging rights.</p>
+        </div>
+        <div>
+          <h4>League</h4>
+          <ul>
+            <li><a href="schedule.html">Schedule &amp; Scores</a></li>
+            <li><a href="standings.html">Standings</a></li>
+            <li><a href="teams.html">Teams &amp; Rosters</a></li>
+            <li><a href="stats.html">Player Stats</a></li>
+            <li><a href="gallery.html">Gallery</a></li>
+            <li><a href="register.html">Register</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <ul>
+            <li><a data-league="email" href="#"></a></li>
+            <li><a data-league="phone" href="#"></a></li>
+            <li><span data-league="venue"></span></li>
+            <li><a data-league="instagram" data-keep-text="1" href="#">Instagram</a> · <a data-league="facebook" data-keep-text="1" href="#">Facebook</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="copyright">
+        <span>&copy; <span data-year></span> Metroball Winnipeg. All rights reserved. · <a href="admin.html">Admin</a></span>
+        <span>★ ★ ★ Filipino Intertown Basketball League</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- loads the newest league data (skips the browser cache) -->
+  <script>document.write('<script src="js/data.js?v=' + Date.now() + '"><\/script>');</script>
+  <script src="js/store.js?v=5"></script>
+  <script src="js/main.js?v=5"></script>
+</body>
+</html>
