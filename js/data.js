@@ -1,9 +1,9 @@
 /* =========================================================
    METROBALL WINNIPEG — LEAGUE DATA
-   Published from the Admin page: 2026-12-09, 4:01:22 p.m.
+   Published from the Admin page: 2026-12-09, 4:48:24 p.m.
    ========================================================= */
 window.LEAGUE_DATA = {
-  "updated": "2026-12-09T22:01:22.720Z",
+  "updated": "2026-12-09T22:48:24.782Z",
   "league": {
     "name": "Metroball Winnipeg",
     "tagline": "Filipino Intertown Basketball League",
@@ -149,26 +149,7 @@ window.LEAGUE_DATA = {
       ]
     }
   ],
-  "news": [
-    {
-      "id": "n3",
-      "date": "2026-12-07",
-      "title": "Week 8 wrap: Voyageurs stay on top",
-      "body": "St. Boniface kept rolling on Sunday night, but the race for the top four is tighter than ever heading into the holiday stretch."
-    },
-    {
-      "id": "n2",
-      "date": "2026-12-01",
-      "title": "Holiday schedule announced",
-      "body": "No games on December 27 or January 3. League play resumes Sunday, January 10 with a full four-game slate."
-    },
-    {
-      "id": "n1",
-      "date": "2026-11-24",
-      "title": "Spring 2027 registration now open",
-      "body": "Teams and free agents can sign up now for the spring season. Early-bird pricing runs until January 31."
-    }
-  ],
+  "news": [],
   "fees": [
     {
       "id": "f-early",
