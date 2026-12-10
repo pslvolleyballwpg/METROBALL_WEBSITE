@@ -197,6 +197,15 @@
     }
     $("#home-standings").innerHTML = standingsTable(MB.computeStandings(SID), { full: false, line: +L.playoffSpots || 0 });
     $("#playoff-note").textContent = L.playoffSpots ? `Top ${L.playoffSpots} qualify for the playoffs (dashed line).` : "";
+    // "How It Works": heading and list from Admin → League Settings (the page's own text is used until it's set)
+    const howTitle = $("#how-title"), howList = $("#how-list"), howPO = $("#how-playoffs");
+    if (howTitle && String(L.howTitle || "").trim()) howTitle.textContent = L.howTitle.trim();
+    if (howList && typeof L.howItWorks === "string") {
+      const items = L.howItWorks.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      howList.innerHTML = items.map(s => `<li>${esc(s)}</li>`).join("");
+      howList.style.display = items.length ? "" : "none";
+    }
+    if (howPO) howPO.style.display = SEASON.playoffs ? "" : "none"; // no playoffs note for this season: hide the empty line
     const news = [...D.news].sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, 4);
     $("#news").innerHTML = news.map(n => `<div class="news-item"><time>${fmtDate(n.date, { month: "long", day: "numeric", year: "numeric" })}</time><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p></div>`).join("") || "<p>No news yet.</p>";
     initSponsors();
