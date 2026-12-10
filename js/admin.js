@@ -300,10 +300,11 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
     <h1>Divisions</h1>
     <p class="sub">Group teams into divisions and set how many team spots each one has. When there are divisions, the Standings page shows a table for each one.</p>
     <div class="panel">
-      ${D.divisions.length ? `<div class="scroll-x"><table class="atable"><thead><tr><th>${selAll("divisions", D.divisions.map(d => d.id))}</th><th>Division name</th><th>Team spots</th><th>Filled</th><th>Teams</th><th></th></tr></thead><tbody>
+      ${D.divisions.length ? `<div class="scroll-x"><table class="atable"><thead><tr><th>${selAll("divisions", D.divisions.map(d => d.id))}</th><th>Division name</th><th>Team spots</th><th>Filled</th><th>Playoff spots</th><th>Teams</th><th></th></tr></thead><tbody>
         ${D.divisions.map(d => `<tr><td>${selBox("divisions", d.id)}</td><td>${bind("divisions", d.id, "name", d.name, { cls: "w-lg", rr: 1 })}</td>
           <td>${bind("divisions", d.id, "spots", divCap(d) || "", { type: "number", t: "int", cls: "w-sm", ph: "No limit", rr: 1 })}</td>
           <td style="white-space:nowrap">${spotsChip(divCount(d.id), divCap(d))}</td>
+          <td>${bind("divisions", d.id, "playoffSpots", d.playoffSpots ?? "", { type: "number", t: "optint", cls: "w-sm", ph: `Default (${+D.league.divisionPlayoffSpots || 0})`, rr: 1 })}</td>
           <td>${D.teams.filter(t => t.division === d.id).map(t => esc(t.name)).join(", ") || "<i>none</i>"}</td><td>${delBtn("divisions", d.id)}</td></tr>`).join("")}
       </tbody></table></div>` : `<p>No divisions yet.</p>`}
     </div>
@@ -326,15 +327,15 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
     <div class="panel" style="display:flex;gap:30px;flex-wrap:wrap">
       <form data-form="addDivision" style="flex:1 1 300px">
         <h2>➕ Add a division</h2>
-        <div class="form-row"><div class="f lg"><label>Division name</label><input name="name" required placeholder="e.g. East Division"></div><div class="f sm"><label>Team spots</label><input name="spots" type="number" min="0" inputmode="numeric" placeholder="No limit"></div><button class="btn btn-red">Add</button></div>
+        <div class="form-row"><div class="f lg"><label>Division name</label><input name="name" required placeholder="e.g. East Division"></div><div class="f sm"><label>Team spots</label><input name="spots" type="number" min="0" inputmode="numeric" placeholder="No limit"></div><div class="f sm"><label>Playoff spots</label><input name="playoffSpots" type="number" min="0" inputmode="numeric" placeholder="Default"></div><button class="btn btn-red">Add</button></div>
       </form>
       <form data-form="playoffSpots" style="flex:1 1 300px">
         <h2>Playoff spots</h2>
         <div class="form-row">
-          <div class="f"><label>Per division</label>${bind("league", "", "divisionPlayoffSpots", D.league.divisionPlayoffSpots, { type: "number", t: "int" })}</div>
+          <div class="f"><label>Per division (default)</label>${bind("league", "", "divisionPlayoffSpots", D.league.divisionPlayoffSpots, { type: "number", t: "int", rr: 1 })}</div>
           <div class="f"><label>Overall</label>${bind("league", "", "playoffSpots", D.league.playoffSpots, { type: "number", t: "int" })}</div>
         </div>
-        <p class="hint" style="margin:8px 0 0">Sets where the dashed playoff line appears. Use 0 to hide it.</p>
+        <p class="hint" style="margin:8px 0 0">Sets where the dashed playoff line appears. Use 0 to hide it. To give one division a different number, type it in that division's <b>Playoff spots</b> box above. Leave that box empty to use the default.</p>
       </form>
     </div>`;
   };
@@ -985,6 +986,7 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
     const { c, id, f, t } = el.dataset;
     let v = el.value;
     if (t === "int") v = v === "" ? 0 : Math.max(0, parseInt(v, 10) || 0);
+    if (t === "optint") v = v.trim() === "" ? null : Math.max(0, parseInt(v, 10) || 0); // empty = use the default
     if (t === "score") v = v === "" ? null : (isNaN(parseInt(v, 10)) ? null : parseInt(v, 10));
     if (t === "upper") v = v.toUpperCase().slice(0, 4);
     if (t === "url") { v = MB.safeUrl(v); el.value = v; }
@@ -1235,7 +1237,7 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
         ws = id; sessionStorage.setItem("mb-ws", ws);
         save("Season added"); break;
       }
-      case "addDivision": D.divisions.push({ id: slug(v("name")) + "-" + Date.now().toString(36).slice(-3), name: v("name"), spots: int("spots") }); save("Division added"); break;
+      case "addDivision": D.divisions.push({ id: slug(v("name")) + "-" + Date.now().toString(36).slice(-3), name: v("name"), spots: int("spots"), playoffSpots: v("playoffSpots") === "" ? null : int("playoffSpots") }); save("Division added"); break;
       case "addTeam": {
         if (!okToFill(v("division"), 1, true)) return;
         const id = slug(v("short") || v("name")) + "-" + Date.now().toString(36).slice(-3);
