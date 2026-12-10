@@ -61,9 +61,11 @@
 
   <!-- loads the newest league data (skips the browser cache) -->
   <script>document.write('<script src="js/data.js?v=' + Date.now() + '"><\/script>');</script>
+  <!-- the locked GitHub publishing details, if "Remember publishing on every computer" is on (it's fine if this file doesn't exist) -->
+  <script>document.write('<script src="js/publish-key.js?v=' + Date.now() + '"><\/script>');</script>
   <script src="js/store.js?v=6"></script>
   <script src="js/forms.js?v=6"></script>
-  <script src="js/admin.js?v=9"></script>
+  <!-- admin.js always loads fresh, so there's no version number to change after an update -->
+  <script>document.write('<script src="js/admin.js?v=' + Date.now() + '"><\/script>');</script>
 </body>
 </html>
-
