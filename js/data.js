@@ -1,9 +1,9 @@
 /* =========================================================
    METROBALL WINNIPEG — LEAGUE DATA
-   Published from the Admin page: 2026-12-09, 4:48:24 p.m.
+   Published from the Admin page: 2026-12-09, 9:02:41 p.m.
    ========================================================= */
 window.LEAGUE_DATA = {
-  "updated": "2026-12-09T22:48:24.782Z",
+  "updated": "2026-12-10T03:02:41.833Z",
   "league": {
     "name": "Metroball Winnipeg",
     "tagline": "Filipino Intertown Basketball League",
@@ -15,7 +15,7 @@ window.LEAGUE_DATA = {
     "instagram": "https://instagram.com/",
     "facebook": "https://facebook.com/",
     "playoffSpots": 4,
-    "divisionPlayoffSpots": 2,
+    "divisionPlayoffSpots": 5,
     "formEndpoint": "",
     "regEndpoint": "https://script.google.com/macros/s/AKfycbzT8M9_6rVBg7x9q8FaxLar63_zBbR5dD7l2MPf0ItbnHOIy2LPHoKIz9B7l2TGaGhGLg/exec"
   },
@@ -28,19 +28,14 @@ window.LEAGUE_DATA = {
       "playoffs": "Playoffs begin Sunday, February 7, 2027"
     }
   ],
-  "divisions": [
-    {
-      "id": "north",
-      "name": "SEASON 6"
-    }
-  ],
+  "divisions": [],
   "teams": [
     {
       "id": "wpg-cc2",
       "name": "Winterpeg",
       "short": "WPG",
       "color": "#1b2ad6",
-      "division": "north"
+      "division": ""
     },
     {
       "id": "tes-7ti",
