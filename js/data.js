@@ -1,9 +1,9 @@
 /* =========================================================
    METROBALL WINNIPEG — LEAGUE DATA
-   Published from the Admin page: 2026-12-09, 10:05:54 p.m.
+   Published from the Admin page: 2026-12-09, 10:07:32 p.m.
    ========================================================= */
 window.LEAGUE_DATA = {
-  "updated": "2026-12-10T04:05:54.360Z",
+  "updated": "2026-12-10T04:07:32.069Z",
   "league": {
     "name": "Metroball Winnipeg",
     "tagline": "Filipino Intertown Basketball League",
@@ -80,7 +80,7 @@ window.LEAGUE_DATA = {
       "url": "https://www.movementfp.ca/",
       "logo": "images/sponsors/movement-fitness-and-performan-p1fr.png",
       "featured": false,
-      "show": true
+      "show": false
     }
   ]
 };
