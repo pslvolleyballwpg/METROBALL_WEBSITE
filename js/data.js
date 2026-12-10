@@ -1,9 +1,9 @@
 /* =========================================================
    METROBALL WINNIPEG — LEAGUE DATA
-   Published from the Admin page: 2026-12-09, 10:09:24 p.m.
+   Published from the Admin page: 2026-12-09, 10:10:27 p.m.
    ========================================================= */
 window.LEAGUE_DATA = {
-  "updated": "2026-12-10T04:09:24.594Z",
+  "updated": "2026-12-10T04:10:27.979Z",
   "league": {
     "name": "Metroball Winnipeg",
     "tagline": "Filipino Intertown Basketball League",
@@ -38,16 +38,7 @@ window.LEAGUE_DATA = {
   ],
   "divisions": [],
   "teams": [],
-  "players": [
-    {
-      "id": "pmxh1etvsww92",
-      "team": "",
-      "num": 0,
-      "name": "mememtest",
-      "pos": "G",
-      "stats": {}
-    }
-  ],
+  "players": [],
   "games": [],
   "news": [],
   "fees": [
