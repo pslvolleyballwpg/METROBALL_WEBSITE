@@ -1,9 +1,9 @@
 /* =========================================================
    METROBALL WINNIPEG — LEAGUE DATA
-   Published from the Admin page: 2026-12-09, 9:28:45 p.m.
+   Published from the Admin page: 2026-12-09, 9:45:45 p.m.
    ========================================================= */
 window.LEAGUE_DATA = {
-  "updated": "2026-12-10T03:28:45.498Z",
+  "updated": "2026-12-10T03:45:45.200Z",
   "league": {
     "name": "Metroball Winnipeg",
     "tagline": "Filipino Intertown Basketball League",
@@ -154,15 +154,6 @@ window.LEAGUE_DATA = {
   ],
   "news": [],
   "fees": [
-    {
-      "id": "f-early",
-      "label": "Full team — early bird",
-      "for": "team",
-      "amount": 1200,
-      "start": "",
-      "end": "2027-01-31",
-      "note": "Up to 12 players"
-    },
     {
       "id": "f-team",
       "label": "Full team — regular",
