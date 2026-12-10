@@ -159,16 +159,17 @@
           <div class="card" id="news"></div>
         </div>
         <div>
-          <div class="section-head"><h2>How It Works</h2></div>
+          <div class="section-head"><h2 id="how-title">How It Works</h2></div>
           <div class="card">
-            <ul class="check-list">
+            <!-- edited in Admin → League Settings → Home page: How It Works. These are the defaults. -->
+            <ul class="check-list" id="how-list">
               <li>14-week regular season, games every Sunday evening</li>
               <li>Certified referees and a scorekeeper at every game</li>
               <li>Full stats tracked and posted after every week</li>
               <li>Top 4 teams battle it out in the playoffs</li>
               <li>Team and free-agent registration available</li>
             </ul>
-            <p style="margin:18px 0 0"><b>Playoffs:</b> <span data-league="playoffs"></span></p>
+            <p style="margin:18px 0 0" id="how-playoffs"><b>Playoffs:</b> <span data-league="playoffs"></span></p>
           </div>
         </div>
       </div>
@@ -222,6 +223,6 @@
   <script>document.write('<script src="js/data.js?v=' + Date.now() + '"><\/script>');</script>
   <script src="js/store.js?v=8"></script>
   <script src="js/forms.js?v=8"></script>
-  <script src="js/main.js?v=8"></script>
+  <script src="js/main.js?v=9"></script>
 </body>
 </html>
