@@ -299,14 +299,24 @@
     let view = divs.length ? "div" : "all";
     if (!divs.length) seg.style.display = "none";
     seg.querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.view === view); b.onclick = () => { view = b.dataset.view; seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); render(); }; });
+    // playoff spots for a division: its own number if set in the Admin, otherwise the league default
+    const defSpots = +L.divisionPlayoffSpots || 0;
+    const spotsFor = d => d && d.playoffSpots !== null && d.playoffSpots !== undefined && d.playoffSpots !== "" ? Math.max(0, +d.playoffSpots || 0) : defSpots;
     function render() {
-      if (view === "all") { el.innerHTML = standingsTable(MB.computeStandings(SID), { line: +L.playoffSpots || 0 }); return; }
-      const groups = divs.map(d => ({ name: d.name, ids: D.teams.filter(t => t.division === d.id).map(t => t.id) }));
-      if (unassigned.length) groups.push({ name: "No Division", ids: unassigned.map(t => t.id) });
-      el.innerHTML = groups.map(g => `<h2 class="week-title">${esc(g.name)}</h2>${standingsTable(MB.computeStandings(SID, g.ids), { line: +L.divisionPlayoffSpots || 0 })}`).join("");
+      const note = $("#standings-note");
+      if (view === "all") {
+        el.innerHTML = standingsTable(MB.computeStandings(SID), { line: +L.playoffSpots || 0 });
+        if (note) note.textContent = L.playoffSpots ? `Top ${L.playoffSpots} qualify for the playoffs (dashed line). ` : "";
+        return;
+      }
+      const groups = divs.map(d => ({ name: d.name, ids: D.teams.filter(t => t.division === d.id).map(t => t.id), line: spotsFor(d) }));
+      if (unassigned.length) groups.push({ name: "No Division", ids: unassigned.map(t => t.id), line: defSpots });
+      el.innerHTML = groups.map(g => `<h2 class="week-title">${esc(g.name)}${g.line ? ` <span>Top ${g.line} make the playoffs</span>` : ""}</h2>${standingsTable(MB.computeStandings(SID, g.ids), { line: g.line })}`).join("");
+      const lines = [...new Set(groups.map(g => g.line))];
+      if (note) note.textContent = lines.length === 1 ? (lines[0] ? `Top ${lines[0]} in each division qualify for the playoffs (dashed line). ` : "")
+        : groups.some(g => g.line) ? "The dashed line in each division shows who qualifies for the playoffs. " : "";
     }
     render();
-    $("#standings-note").textContent = view === "div" && L.divisionPlayoffSpots ? `Top ${L.divisionPlayoffSpots} in each division qualify for the playoffs (dashed line). ` : L.playoffSpots ? `Top ${L.playoffSpots} qualify for the playoffs (dashed line). ` : "";
   }
 
   /* ---------- Teams ---------- */
