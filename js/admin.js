@@ -145,6 +145,7 @@ const ADMIN_PASSWORD = "metroball2026";
           <li><a href="#divisions">Divisions</a>: create divisions and assign teams to them.</li>
           <li><a href="#gallery">Gallery</a>: add game-day photos. They show on the website's Gallery page.</li>
           <li><a href="#sponsors">Sponsors</a>: add sponsor logos for the band on the home page.</li>
+          <li><a href="#league">League Settings → Website pages</a>: turn pages on or off in the website's menu.</li>
           <li><a href="#registrations">Registrations</a>: set registration fees and their dates, see team and player sign-ups, update their status, and export them to Excel.</li>
         </ul>
       </div>`;
@@ -729,6 +730,9 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
       <div class="form-row" style="margin-top:10px"><div class="f lg">${bind("news", n.id, "body", n.body, { area: 1 })}</div></div>
     </div>`).join("")}`;
 
+  /* pages that can be turned off: [file name without .html, label] */
+  const SITE_PAGES = [["schedule", "Schedule"], ["standings", "Standings"], ["teams", "Teams"], ["stats", "Stats"], ["gallery", "Gallery"], ["register", "Register"]];
+
   /* ---------- League settings ---------- */
   VIEWS.league = () => {
     const f = (k, label, o = {}) => `<div class="f ${o.size || ""}"><label>${label}</label>${bind("league", "", k, D.league[k], o)}</div>`;
@@ -741,6 +745,11 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
         <div class="form-row" style="margin-top:12px">${f("venue", "Venue", { size: "lg" })}${f("address", "Address", { size: "lg" })}</div>
         <div class="form-row" style="margin-top:12px">${f("instagram", "Instagram link", { size: "lg" })}${f("facebook", "Facebook link", { size: "lg" })}</div>
         <div class="form-row" style="margin-top:12px">${f("formEndpoint", "Registration form endpoint (optional, e.g. Formspree URL)", { size: "lg", ph: "Leave blank to send sign-ups by email" })}</div>
+      </div>
+      <div class="panel">
+        <h2>Website pages</h2>
+        <p class="hint">Untick a page to turn it off. It disappears from the website's menu (and from any other links to it), and visitors who go to it are sent to the home page. Tick it again to bring it back. The home page is always on. Changes go live when you <a href="#publish">publish</a>.</p>
+        <div class="form-row">${SITE_PAGES.map(([k, l]) => `<label class="chk"><input type="checkbox" data-pagetoggle="${k}"${(D.league.hiddenPages || []).includes(k) ? "" : " checked"}> ${l}</label>`).join("")}</div>
       </div>
       <div class="panel">
         <h2>Admin password</h2>
@@ -980,6 +989,12 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
       return render();
     }
     if (el.dataset.regopen) { D.league[el.dataset.regopen] = el.checked; return save(); }
+    if (el.dataset.pagetoggle) {
+      const k = el.dataset.pagetoggle, h = new Set(D.league.hiddenPages || []);
+      el.checked ? h.delete(k) : h.add(k);
+      D.league.hiddenPages = [...h];
+      return save(el.checked ? "Page turned on" : "Page turned off");
+    }
     if (el.dataset.chk) { const o = find(el.dataset.chk, el.dataset.id); if (!o) return; o[el.dataset.f] = el.checked; save(); return render(); }
     if (el.dataset.regstatus) return regSetStatus(ui.regForm, el.dataset.regstatus, el.value);
     if (!el.dataset.c) return;
