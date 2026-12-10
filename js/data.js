@@ -1,9 +1,9 @@
 /* =========================================================
    METROBALL WINNIPEG — LEAGUE DATA
-   Published from the Admin page: 2026-12-09, 11:26:21 p.m.
+   Published from the Admin page: 2026-12-09, 11:29:38 p.m.
    ========================================================= */
 window.LEAGUE_DATA = {
-  "updated": "2026-12-10T04:26:21.665Z",
+  "updated": "2026-12-10T04:29:38.414Z",
   "league": {
     "name": "Metroball Winnipeg",
     "tagline": "RepYourRoots",
@@ -55,10 +55,10 @@ window.LEAGUE_DATA = {
       "id": "f-player",
       "label": "Free agent",
       "for": "player",
-      "amount": 150,
+      "amount": 160,
       "start": "",
       "end": "",
-      "note": ""
+      "note": "registration fee may be reduced based on team roster size."
     }
   ],
   "gallery": [
