@@ -78,7 +78,22 @@ const ADMIN_PASSWORD = "metroball2026";
   /* ---------- Small HTML helpers ---------- */
   const opt = (v, label, sel) => `<option value="${esc(v)}"${String(v) === String(sel ?? "") ? " selected" : ""}>${esc(label)}</option>`;
   const teamOpts = (sel, blank) => (blank !== undefined ? opt("", blank, sel) : "") + D.teams.map(t => opt(t.id, t.name, sel)).join("");
-  const divOpts = sel => opt("", "— No division —", sel) + D.divisions.map(d => opt(d.id, d.name, sel)).join("");
+  /* team spots: how many teams each division (and the whole league) can hold. 0 or empty = no limit */
+  const divCount = id => D.teams.filter(t => t.division === id).length;
+  const divCap = d => Math.max(0, parseInt((d || {}).spots, 10) || 0);
+  const leagueCap = () => Math.max(0, parseInt(D.league.teamSpots, 10) || 0);
+  function spotsWarning(divId, n = 1, newTeams = false) {
+    const out = [], d = divId ? find("divisions", divId) : null, cap = divCap(d), lc = leagueCap();
+    if (d && cap && divCount(d.id) + n > cap) out.push(`${d.name} has ${cap} team spots and ${divCount(d.id)} are already filled.`);
+    if (newTeams && lc && D.teams.length + n > lc) out.push(`The league has ${lc} team spots in total and ${D.teams.length} are already filled.`);
+    return out.join("\n");
+  }
+  const okToFill = (divId, n = 1, newTeams = false) => { const w = spotsWarning(divId, n, newTeams); return !w || confirm(`${w}\n\nAdd anyway?`); };
+  const spotsChip = (n, cap) => !cap ? `<span class="chip">${n} ${n === 1 ? "team" : "teams"} · no limit</span>`
+    : n > cap ? `<span class="chip red">${n} / ${cap} · over by ${n - cap}</span>`
+    : n === cap ? `<span class="chip gold">${n} / ${cap} · full</span>`
+    : `<span class="chip" style="background:#e2f6ec;color:#0b6b48">${n} / ${cap} · ${cap - n} open</span>`;
+  const divOpts = sel => opt("", "— No division —", sel) + D.divisions.map(d => opt(d.id, d.name + (divCap(d) ? ` (${divCount(d.id)}/${divCap(d)}${divCount(d.id) >= divCap(d) ? " full" : ""})` : ""), sel)).join("");
   const seasonOpts = sel => D.seasons.map(s => opt(s.id, s.name + (s.id === D.league.currentSeason ? " (current)" : ""), sel)).join("");
   const posOpts = sel => ["G", "F", "C", "G/F", "F/C"].map(p => opt(p, p, sel)).join("");
   // bound input: changes save straight into the data
@@ -271,14 +286,36 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
     </form>`;
 
   /* ---------- Divisions ---------- */
-  VIEWS.divisions = () => `
+  VIEWS.divisions = () => {
+    const lc = leagueCap(), total = D.teams.length;
+    const divSum = D.divisions.reduce((s, d) => s + divCap(d), 0);
+    const allCapped = D.divisions.length > 0 && D.divisions.every(d => divCap(d));
+    const noDiv = D.teams.filter(t => !find("divisions", t.division)).length;
+    const warns = [];
+    if (lc && divSum > lc) warns.push(`The division spots add up to <b>${divSum}</b>, which is more than the league total of <b>${lc}</b>. The league total will stop new teams first.`);
+    else if (lc && allCapped && divSum < lc) warns.push(`The division spots add up to only <b>${divSum}</b>, so ${lc - divSum} of the league's ${lc} spots can't be filled. Raise a division's spots or lower the league total.`);
+    D.divisions.forEach(d => { const n = divCount(d.id), cap = divCap(d); if (cap && n > cap) warns.push(`<b>${esc(d.name)}</b> has ${n} teams but only ${cap} spots.`); });
+    if (lc && total > lc) warns.push(`The league has ${total} teams but only ${lc} spots.`);
+    return `
     <h1>Divisions</h1>
-    <p class="sub">Group teams into divisions. When there are divisions, the Standings page shows a table for each one.</p>
+    <p class="sub">Group teams into divisions and set how many team spots each one has. When there are divisions, the Standings page shows a table for each one.</p>
     <div class="panel">
-      ${D.divisions.length ? `<table class="atable"><thead><tr><th>${selAll("divisions", D.divisions.map(d => d.id))}</th><th>Division name</th><th>Teams</th><th></th></tr></thead><tbody>
-        ${D.divisions.map(d => `<tr><td>${selBox("divisions", d.id)}</td><td>${bind("divisions", d.id, "name", d.name, { cls: "w-lg" })}</td>
+      ${D.divisions.length ? `<div class="scroll-x"><table class="atable"><thead><tr><th>${selAll("divisions", D.divisions.map(d => d.id))}</th><th>Division name</th><th>Team spots</th><th>Filled</th><th>Teams</th><th></th></tr></thead><tbody>
+        ${D.divisions.map(d => `<tr><td>${selBox("divisions", d.id)}</td><td>${bind("divisions", d.id, "name", d.name, { cls: "w-lg", rr: 1 })}</td>
+          <td>${bind("divisions", d.id, "spots", divCap(d) || "", { type: "number", t: "int", cls: "w-sm", ph: "No limit", rr: 1 })}</td>
+          <td style="white-space:nowrap">${spotsChip(divCount(d.id), divCap(d))}</td>
           <td>${D.teams.filter(t => t.division === d.id).map(t => esc(t.name)).join(", ") || "<i>none</i>"}</td><td>${delBtn("divisions", d.id)}</td></tr>`).join("")}
-      </tbody></table>` : `<p>No divisions yet.</p>`}
+      </tbody></table></div>` : `<p>No divisions yet.</p>`}
+    </div>
+    <div class="panel">
+      <h2>Team spots (whole league)</h2>
+      <div class="form-row" style="align-items:flex-end">
+        <div class="f"><label>Total team spots</label>${bind("league", "", "teamSpots", lc || "", { type: "number", t: "int", ph: "No limit", rr: 1 })}</div>
+        <div style="padding-bottom:10px">${spotsChip(total, lc)}</div>
+        <div class="hint" style="padding-bottom:10px;margin:0">Division spots add up to <b>${D.divisions.length && allCapped ? divSum : divSum ? divSum + " + unlimited" : "no limit"}</b>${noDiv ? ` · ${noDiv} ${noDiv === 1 ? "team has" : "teams have"} no division` : ""}</div>
+      </div>
+      <p class="hint" style="margin:8px 0 0">Set each division's spots in the table above and the league's overall limit here. Leave a box empty (or 0) for no limit. When a division or the league is full, you'll be asked before a team is added or moved into it.</p>
+      ${warns.map(w => `<p style="color:var(--red);font-weight:600;margin:10px 0 0">⚠️ ${w}</p>`).join("")}
     </div>
     <div class="panel">
       <h2>Assign teams</h2>
@@ -289,7 +326,7 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
     <div class="panel" style="display:flex;gap:30px;flex-wrap:wrap">
       <form data-form="addDivision" style="flex:1 1 300px">
         <h2>➕ Add a division</h2>
-        <div class="form-row"><div class="f lg"><label>Division name</label><input name="name" required placeholder="e.g. East Division"></div><button class="btn btn-red">Add</button></div>
+        <div class="form-row"><div class="f lg"><label>Division name</label><input name="name" required placeholder="e.g. East Division"></div><div class="f sm"><label>Team spots</label><input name="spots" type="number" min="0" inputmode="numeric" placeholder="No limit"></div><button class="btn btn-red">Add</button></div>
       </form>
       <form data-form="playoffSpots" style="flex:1 1 300px">
         <h2>Playoff spots</h2>
@@ -300,6 +337,7 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
         <p class="hint" style="margin:8px 0 0">Sets where the dashed playoff line appears. Use 0 to hide it.</p>
       </form>
     </div>`;
+  };
 
   /* ---------- Teams & Rosters ---------- */
   VIEWS.teams = () => {
@@ -903,10 +941,11 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
       const name = String(r["Team name"] || "").trim(); if (!name) return alert("This sign-up has no team name.");
       const roster = k === "team" ? regRoster(r) : [];
       if (D.teams.some(t => t.name.toLowerCase() === name.toLowerCase()) && !confirm(`A team named ${name} already exists. Add another one?`)) return;
+      const div = D.divisions.find(d => d.name.trim().toLowerCase() === String(r.Division || "").trim().toLowerCase());
+      if (!okToFill(div ? div.id : "", 1, true)) return;
       if (!confirm(`Add ${name} to Teams & Rosters${roster.length ? ` with ${roster.length} players` : ""}?`)) return;
       const words = name.replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).filter(Boolean);
       const short = (words.length > 1 ? words.map(w => w[0]).join("") : (words[0] || "NEW")).slice(0, 3).toUpperCase();
-      const div = D.divisions.find(d => d.name.trim().toLowerCase() === String(r.Division || "").trim().toLowerCase());
       const colors = ["#1b2ad6", "#d7141a", "#0f8a5f", "#5b2bb5", "#e0631d", "#118ab2", "#f2b705", "#4a4f5c"];
       const tid = slug(short) + "-" + Date.now().toString(36).slice(-3);
       D.teams.push({ id: tid, name, short, color: colors[D.teams.length % colors.length], division: div ? div.id : "" });
@@ -956,6 +995,7 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
       p.stats = p.stats || {}; p.stats[ws] = { ...MB.emptyStats(), ...(p.stats[ws] || {}) }; p.stats[ws][f] = v;
     } else {
       const o = find(c, id); if (!o) return;
+      if (c === "teams" && f === "division" && v && v !== o.division && !okToFill(v, 1)) { el.value = o.division || ""; return; }
       o[f] = v;
       if (c === "games" && (f === "homeScore" || f === "awayScore") && v !== null && o.homeScore !== null && o.awayScore !== null && +o.homeScore === +o.awayScore) toast("Heads up: basketball games can't end in a tie");
     }
@@ -1080,7 +1120,12 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
     if (what === "move") { const t = $("#bulk-team").value; if (t === "__none") return alert("Choose a team to move them to."); items.forEach(p => p.team = t); if (t) openTeams.add(t); else openTeams.add("__fa"); }
     if (what === "album") { const a = $("#bulk-album").value.trim(); items.forEach(p => p.album = a); }
     if (what === "show" || what === "hide") items.forEach(x => x.show = what === "show");
-    if (what === "division") { const d = $("#bulk-div").value; if (d === "__none") return alert("Choose a division first."); items.forEach(t => t.division = d); }
+    if (what === "division") {
+      const d = $("#bulk-div").value; if (d === "__none") return alert("Choose a division first.");
+      const moving = items.filter(t => t.division !== d).length;
+      if (d && moving && !okToFill(d, moving)) return;
+      items.forEach(t => t.division = d);
+    }
     sel[c].clear();
     save(`Updated ${n} ${noun}`); render();
   }
@@ -1190,8 +1235,9 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
         ws = id; sessionStorage.setItem("mb-ws", ws);
         save("Season added"); break;
       }
-      case "addDivision": D.divisions.push({ id: slug(v("name")) + "-" + Date.now().toString(36).slice(-3), name: v("name") }); save("Division added"); break;
+      case "addDivision": D.divisions.push({ id: slug(v("name")) + "-" + Date.now().toString(36).slice(-3), name: v("name"), spots: int("spots") }); save("Division added"); break;
       case "addTeam": {
+        if (!okToFill(v("division"), 1, true)) return;
         const id = slug(v("short") || v("name")) + "-" + Date.now().toString(36).slice(-3);
         D.teams.push({ id, name: v("name"), short: v("short").toUpperCase(), color: v("color") || "#1b2ad6", division: v("division") });
         openTeams.add(id); save("Team added"); break;
