@@ -730,6 +730,9 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
       <div class="form-row" style="margin-top:10px"><div class="f lg">${bind("news", n.id, "body", n.body, { area: 1 })}</div></div>
     </div>`).join("")}`;
 
+  /* the home page's "How It Works" points, as they are in index.html */
+  const HOW_DEFAULT = ["14-week regular season, games every Sunday evening", "Certified referees and a scorekeeper at every game", "Full stats tracked and posted after every week", "Top 4 teams battle it out in the playoffs", "Team and free-agent registration available"].join("\n");
+
   /* pages that can be turned off: [file name without .html, label] */
   const SITE_PAGES = [["schedule", "Schedule"], ["standings", "Standings"], ["teams", "Teams"], ["stats", "Stats"], ["gallery", "Gallery"], ["register", "Register"]];
 
@@ -745,6 +748,16 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
         <div class="form-row" style="margin-top:12px">${f("venue", "Venue", { size: "lg" })}${f("address", "Address", { size: "lg" })}</div>
         <div class="form-row" style="margin-top:12px">${f("instagram", "Instagram link", { size: "lg" })}${f("facebook", "Facebook link", { size: "lg" })}</div>
         <div class="form-row" style="margin-top:12px">${f("formEndpoint", "Registration form endpoint (optional, e.g. Formspree URL)", { size: "lg", ph: "Leave blank to send sign-ups by email" })}</div>
+      </div>
+      <div class="panel">
+        <h2>Home page: How It Works</h2>
+        <div class="form-row">
+          <div class="f lg"><label>Heading</label>${bind("league", "", "howTitle", D.league.howTitle || "", { ph: "How It Works" })}</div>
+        </div>
+        <div class="form-row" style="margin-top:12px">
+          <div class="f lg"><label>Points (one per line)</label>${bind("league", "", "howItWorks", typeof D.league.howItWorks === "string" ? D.league.howItWorks : HOW_DEFAULT, { area: 1 })}</div>
+        </div>
+        <p class="hint" style="margin:8px 0 0">Each line becomes one ✓ point in the "How It Works" box on the home page. Delete a line to remove it, or add a new line to add a point. The <b>Playoffs:</b> line under the list comes from the playoffs note in <a href="#seasons">Seasons</a>. Changes go live when you <a href="#publish">publish</a>.</p>
       </div>
       <div class="panel">
         <h2>Website pages</h2>
