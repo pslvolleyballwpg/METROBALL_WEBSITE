@@ -1,14 +1,14 @@
 /* =========================================================
    METROBALL WINNIPEG — LEAGUE DATA
-   Published from the Admin page: 2026-12-09, 11:24:44 p.m.
+   Published from the Admin page: 2026-12-09, 11:26:21 p.m.
    ========================================================= */
 window.LEAGUE_DATA = {
-  "updated": "2026-12-10T04:24:44.114Z",
+  "updated": "2026-12-10T04:26:21.665Z",
   "league": {
     "name": "Metroball Winnipeg",
     "tagline": "RepYourRoots",
     "currentSeason": "w2627",
-    "venue": "Your Venue Name, Winnipeg, MB",
+    "venue": "Winnipeg, MB",
     "address": "",
     "email": "metroball204@gmail.com",
     "phone": "",
