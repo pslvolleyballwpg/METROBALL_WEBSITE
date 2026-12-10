@@ -18,6 +18,14 @@
   const SEASON = MB.season(SID) || { id: SID, name: "" };
   const seasonGames = () => D.games.filter(g => g.season === SID);
 
+  /* ---------- Pages turned off in the Admin ---------- */
+  // "standings.html", "/standings", "standings.html?season=x" → "standings"; the home page → "home"
+  const pageKey = s => { let p = String(s || "").split(/[?#]/)[0].replace(/\/+$/, ""); p = p.slice(p.lastIndexOf("/") + 1).replace(/\.html?$/i, "").toLowerCase(); return p === "" || p === "index" ? "home" : p; };
+  const HIDDEN = new Set((Array.isArray(L.hiddenPages) ? L.hiddenPages : []).map(String));
+  const isHiddenLink = a => { const h = a.getAttribute("href") || ""; if (!h || /^(https?:|mailto:|tel:|#)/i.test(h)) return false; return HIDDEN.has(pageKey(h)) || HIDDEN.has(a.dataset.page || ""); };
+  // someone opened a page that's turned off: send them to the home page
+  if (HIDDEN.has(pageKey(location.pathname))) location.replace("index.html");
+
   const parseDate = d => { if (!d) return new Date(NaN); const [y, m, day] = d.split("-").map(Number); return new Date(y, m - 1, day); };
   const fmtDate = (d, opts = { weekday: "short", month: "short", day: "numeric" }) => { const x = parseDate(d); return isNaN(x) ? "Date TBD" : x.toLocaleDateString("en-CA", opts); };
   const badge = (t, cls = "") => `<span class="badge ${cls}" style="background:${esc(t.color)}">${esc(t.short)}</span>`;
@@ -124,6 +132,12 @@
   function initShared() {
     const page = document.body.dataset.page;
     $$(".nav a").forEach(a => { if (a.dataset.page === page) a.classList.add("active"); });
+    // hide every link (menu, footer, buttons) to a page that's turned off
+    if (HIDDEN.size) $$("a[href]").forEach(a => {
+      if (!isHiddenLink(a)) return;
+      a.hidden = true; a.style.display = "none";
+      const li = a.parentElement; if (li && li.tagName === "LI" && li.children.length === 1) li.style.display = "none";
+    });
     const btn = $(".menu-btn"), nav = $(".nav");
     if (btn) btn.addEventListener("click", () => { const o = nav.classList.toggle("open"); btn.setAttribute("aria-expanded", o); });
     const vals = { ...L, season: SEASON.name, playoffs: SEASON.playoffs || "" };
