@@ -1,14 +1,16 @@
 /* =========================================================
    METROBALL WINNIPEG — ADMIN PAGE
    ---------------------------------------------------------
-   CHANGE YOUR ADMIN PASSWORD HERE:
+   STARTER ADMIN PASSWORD:
    ========================================================= */
 const ADMIN_PASSWORD = "metroball2026";
 /* ---------------------------------------------------------
-   Note: this is a simple lock to keep casual visitors out.
-   Real changes only go live when you upload the new data.js
-   to your web host, so nobody can change your public site
-   just by opening this page.
+   This starter password is only used until you turn on
+   "Remember publishing on every computer" (Admin → Dashboard).
+   After that you log in with the NEW password you chose there,
+   and the password above stops working. The new password is
+   not written in any file: it unlocks the GitHub token saved
+   (encrypted) in js/publish-key.js.
    ========================================================= */
 
 (function () {
@@ -35,10 +37,23 @@ const ADMIN_PASSWORD = "metroball2026";
 
   /* ---------- Login ---------- */
   function showApp() { $("#login").hidden = true; $("#login").style.display = "none"; $("#app").hidden = false; route(); refreshMedia(true); }
-  $("#login-form").addEventListener("submit", e => {
+  // the encrypted GitHub details from js/publish-key.js (only there after "Remember publishing on every computer")
+  const BOX = window.MB_PUBLISH_KEY && window.MB_PUBLISH_KEY.data ? window.MB_PUBLISH_KEY : null;
+  $("#login-form").addEventListener("submit", async e => {
     e.preventDefault();
-    if ($("#login-pass").value === ADMIN_PASSWORD) { sessionStorage.setItem("mb-admin", "1"); showApp(); }
-    else { $("#login-err").style.display = "block"; }
+    const pass = $("#login-pass").value, err = $("#login-err"), btn = e.target.querySelector("button");
+    const fail = msg => { err.textContent = msg; err.style.display = "block"; };
+    err.style.display = "none";
+    if (BOX) { // the password is right only if it unlocks the saved GitHub details
+      if (!(window.crypto && crypto.subtle)) return fail("Open this page with https:// to log in.");
+      btn.disabled = true; btn.textContent = "Checking…";
+      try { const g = await openKeyBox(BOX, pass); sessionStorage.setItem(GH_SESSION, JSON.stringify(g)); sessionStorage.setItem("mb-admin", "1"); showApp(); }
+      catch { fail("Wrong password."); }
+      btn.disabled = false; btn.textContent = "Log In";
+      return;
+    }
+    if (pass === ADMIN_PASSWORD) { sessionStorage.setItem("mb-admin", "1"); showApp(); }
+    else fail("Wrong password.");
   });
 
   /* ---------- Save / status ---------- */
@@ -153,8 +168,50 @@ const ADMIN_PASSWORD = "metroball2026";
 
 
   /* ---------- One-click publishing through GitHub ---------- */
-  const GH_KEY = "metroball-github";
-  const gh = () => { try { return JSON.parse(localStorage.getItem(GH_KEY)) || null; } catch { return null; } };
+  const GH_KEY = "metroball-github";            // saved on this computer only (Connect & test)
+  const GH_SESSION = "metroball-github-session"; // unlocked at login from js/publish-key.js, gone when the browser closes
+  const gh = () => { try { return JSON.parse(sessionStorage.getItem(GH_SESSION)) || JSON.parse(localStorage.getItem(GH_KEY)) || null; } catch { return null; } };
+
+  /* ---------- Remember publishing on every computer ----------
+     The GitHub details are encrypted with the admin password (PBKDF2 + AES-GCM)
+     and saved to js/publish-key.js. Only the right password can unlock them. */
+  const KEY_FILE = "js/publish-key.js";
+  let keyOn = !!BOX;
+  const keyPath = g => g.path.replace(/js\/data\.js$/, "") + KEY_FILE;
+  const u8b64 = u8 => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+  const b64u8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  async function boxKey(pass, salt, iter) {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  }
+  async function sealKeyBox(g, pass) {
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = 600000;
+    const data = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await boxKey(pass, salt, iter), new TextEncoder().encode(JSON.stringify(g))));
+    return { v: 1, iter, salt: u8b64(salt), iv: u8b64(iv), data: u8b64(data) };
+  }
+  async function openKeyBox(box, pass) {
+    const out = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64u8(box.iv) }, await boxKey(pass, b64u8(box.salt), +box.iter || 600000), b64u8(box.data));
+    return JSON.parse(new TextDecoder().decode(out));
+  }
+  function rememberPanel() {
+    if (keyOn) return `
+      <div style="margin-top:18px;padding-top:16px;border-top:1px solid #e3e5ee">
+        <h3 style="margin:0 0 6px">🔐 Publishing is remembered on every computer</h3>
+        <p class="hint" style="margin:0 0 10px">Log in with your admin password on any computer and <b>Publish</b> works straight away. To change the admin password, type a new one here.</p>
+        ${rememberForm("Change password")}
+        <p class="hint" style="margin:10px 0 0"><button class="link-btn" style="color:var(--red)" data-act="ghForget">Turn this off</button> (you'll log in with the starter password in admin.js again, and connect GitHub on each computer).</p>
+      </div>`;
+    return `
+      <div style="margin-top:18px;padding-top:16px;border-top:1px solid #e3e5ee">
+        <h3 style="margin:0 0 6px">🔐 Remember publishing on every computer</h3>
+        <p class="hint" style="margin:0 0 10px">Choose a <b>new admin password</b>. Your GitHub token is locked with it and saved to your website, so on any computer you just log in and press Publish. The old password stops working. Use at least 12 characters. A short sentence that's easy to remember works well.</p>
+        ${rememberForm("Save for every computer")}
+      </div>`;
+  }
+  const rememberForm = label => `<form class="form-row" data-form="ghRemember">
+      <div class="f"><label>New admin password</label><input name="p1" type="password" required minlength="12" autocomplete="new-password"></div>
+      <div class="f"><label>Type it again</label><input name="p2" type="password" required minlength="12" autocomplete="new-password"></div>
+      <button class="btn btn-blue">${label}</button></form>`;
   function publishPanel() {
     const g = gh();
     const pend = mediaState.pending;
@@ -173,6 +230,7 @@ const ADMIN_PASSWORD = "metroball2026";
         </div>
         <p class="hint" style="margin:14px 0 0">Connected to GitHub: <b>${esc(g.owner)}/${esc(g.repo)}</b> (${esc(g.branch)} · ${esc(g.path)}). After you publish, the live site updates within about 1–2 minutes. <button class="link-btn" style="color:var(--blue)" data-act="ghDisconnect">Disconnect</button></p>
         <p class="hint" id="gh-result" style="margin:8px 0 0"></p>
+        ${rememberPanel()}
       </div>`;
     return `
       <div class="panel" id="publish">
@@ -766,7 +824,8 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
       </div>
       <div class="panel">
         <h2>Admin password</h2>
-        <p>To change the admin password, open <code>js/admin.js</code> in a text editor and change <code>ADMIN_PASSWORD</code> on the first lines, then upload the file.</p>
+        ${keyOn ? `<p>Your admin password is set under <a href="#publish">Dashboard → Remember publishing on every computer</a>. Change it there. It isn't written in any file, so if it's forgotten, delete <code>js/publish-key.js</code> from GitHub and log in with the starter password in <code>js/admin.js</code>.</p>`
+          : `<p>To set a password that also remembers publishing on every computer, use <a href="#publish">Dashboard → Remember publishing on every computer</a>. Until then, the starter password is <code>ADMIN_PASSWORD</code> on the first lines of <code>js/admin.js</code>.</p>`}
       </div>`;
   };
 
@@ -1041,10 +1100,11 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-act]"); if (!b) return;
     const act = b.dataset.act;
-    if (act === "logout") { sessionStorage.removeItem("mb-admin"); location.reload(); }
+    if (act === "logout") { sessionStorage.removeItem("mb-admin"); sessionStorage.removeItem(GH_SESSION); location.reload(); }
+    if (act === "ghForget") return ghForget(b);
     if (act === "download") return download();
     if (act === "ghPublish") return ghPublish(b);
-    if (act === "ghDisconnect") { if (confirm("Disconnect GitHub? You can reconnect any time.")) { localStorage.removeItem(GH_KEY); render(); } return; }
+    if (act === "ghDisconnect") { if (confirm(keyOn ? "Disconnect GitHub in this browser until you log in again?\n\nOther computers aren't affected. To stop remembering publishing everywhere, use \"Turn this off\" instead." : "Disconnect GitHub? You can reconnect any time.")) { localStorage.removeItem(GH_KEY); sessionStorage.removeItem(GH_SESSION); render(); } return; }
     if (act === "backup") return backup();
     if (act === "discard") { if (confirm("Throw away all changes you haven't published, and go back to the live data?")) { MB.clearLocal(); localStorage.removeItem(TRASH_KEY); location.reload(); } return; }
     if (act === "setCurrent") { D.league.currentSeason = b.dataset.id; save("Current season updated"); return render(); }
@@ -1177,6 +1237,44 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
     }
     renderBulk();
   });
+
+  // Remember publishing on every computer: lock the GitHub details with a new admin password and save them to the site
+  content.addEventListener("submit", async e => {
+    const form = e.target.closest('[data-form="ghRemember"]'); if (!form) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const fd = new FormData(form), p1 = String(fd.get("p1") || ""), p2 = String(fd.get("p2") || ""), btn = form.querySelector("button"), label = btn.textContent;
+    if (p1.length < 12) return alert("Use at least 12 characters. A short sentence works well, for example: sunday hoops at maples");
+    if (p1 !== p2) return alert("The two passwords don't match. Type them again.");
+    if (p1 === ADMIN_PASSWORD) return alert("Choose a new password. The starter password is written inside admin.js, where anyone can read it.");
+    if (!(window.crypto && crypto.subtle)) return alert("This only works when the admin page is opened with https://.");
+    const g = gh(); if (!g || !g.token) return alert("Connect GitHub first.");
+    btn.disabled = true; btn.textContent = "Saving…";
+    try {
+      const box = await sealKeyBox({ owner: g.owner, repo: g.repo, branch: g.branch, path: g.path, token: g.token }, p1);
+      const text = `/* =========================================================\n   METROBALL ADMIN — GitHub publishing details, locked with the\n   admin password. Safe to be public: without the password it\n   can't be read. Delete this file to turn the feature off.\n   ========================================================= */\nwindow.MB_PUBLISH_KEY = ${JSON.stringify(box)};\n`;
+      const p = keyPath(g), cur = await ghApi(g, "GET", null, p);
+      if (!cur.ok && cur.status !== 404) throw cur;
+      const r = await ghApi(g, "PUT", { message: "Update admin publishing key", content: b64(text), branch: g.branch, ...(cur.ok ? { sha: cur.json.sha } : {}) }, p);
+      if (!r.ok) throw r;
+      keyOn = true; sessionStorage.setItem(GH_SESSION, JSON.stringify(g)); render();
+      toast("Saved for every computer");
+      alert("Done!\n\nIn about 1–2 minutes, log in on any computer with your NEW admin password and Publish will work straight away.\n\nThe old password stops working once the update is live. Write the new password down somewhere safe: it can't be recovered.");
+    } catch (r) {
+      btn.disabled = false; btn.textContent = label;
+      alert("❌ " + (r && r.status ? ghError(r) : "Couldn't reach GitHub. Check your internet connection and try again."));
+    }
+  });
+  async function ghForget(btn) {
+    const g = gh(); if (!g || !g.token) return alert("Connect GitHub first.");
+    if (!confirm("Stop remembering publishing on every computer?\n\nYou'll log in with the starter password written in admin.js again, and connect GitHub on each computer to publish.")) return;
+    btn.disabled = true;
+    try {
+      const p = keyPath(g), cur = await ghApi(g, "GET", null, p);
+      if (cur.ok && cur.json.sha) { const r = await ghApi(g, "DELETE", { message: "Remove admin publishing key", sha: cur.json.sha, branch: g.branch }, p); if (!r.ok && r.status !== 404) throw r; }
+      else if (!cur.ok && cur.status !== 404) throw cur;
+      keyOn = false; render(); toast("Turned off");
+    } catch (r) { btn.disabled = false; alert("❌ " + (r && r.status ? ghError(r) : "Couldn't reach GitHub.")); }
+  }
 
   // Connect GitHub
   content.addEventListener("submit", async e => {
