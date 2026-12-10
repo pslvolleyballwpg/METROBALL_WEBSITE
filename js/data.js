@@ -1,9 +1,9 @@
 /* =========================================================
    METROBALL WINNIPEG — LEAGUE DATA
-   Published from the Admin page: 2026-12-09, 9:27:16 p.m.
+   Published from the Admin page: 2026-12-09, 9:28:45 p.m.
    ========================================================= */
 window.LEAGUE_DATA = {
-  "updated": "2026-12-10T03:27:16.925Z",
+  "updated": "2026-12-10T03:28:45.498Z",
   "league": {
     "name": "Metroball Winnipeg",
     "tagline": "Filipino Intertown Basketball League",
@@ -11,7 +11,7 @@ window.LEAGUE_DATA = {
     "venue": "Your Venue Name, Winnipeg, MB",
     "address": "123 Example St, Winnipeg, MB",
     "email": "metroball204@gmail.com",
-    "phone": "(204) 555-0123",
+    "phone": "",
     "instagram": "https://instagram.com/",
     "facebook": "https://facebook.com/",
     "playoffSpots": 0,
