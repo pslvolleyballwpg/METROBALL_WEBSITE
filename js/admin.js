@@ -757,7 +757,7 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
         <div class="form-row" style="margin-top:12px">
           <div class="f lg"><label>Points (one per line)</label>${bind("league", "", "howItWorks", typeof D.league.howItWorks === "string" ? D.league.howItWorks : HOW_DEFAULT, { area: 1 })}</div>
         </div>
-        <p class="hint" style="margin:8px 0 0">Each line becomes one ✓ point in the "How It Works" box on the home page. Delete a line to remove it, or add a new line to add a point. The <b>Playoffs:</b> line under the list comes from the playoffs note in <a href="#seasons">Seasons</a>. Changes go live when you <a href="#publish">publish</a>.</p>
+        <p class="hint" style="margin:8px 0 0">Each line becomes one ✓ point in the "How It Works" box on the home page. Delete a line to remove it, or add a new line to add a point. Changes go live when you <a href="#publish">publish</a>.</p>
       </div>
       <div class="panel">
         <h2>Website pages</h2>
