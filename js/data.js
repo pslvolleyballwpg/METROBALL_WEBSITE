@@ -1,9 +1,9 @@
 /* =========================================================
    METROBALL WINNIPEG — LEAGUE DATA
-   Published from the Admin page: 2026-12-09, 9:55:33 p.m.
+   Published from the Admin page: 2026-12-09, 9:55:59 p.m.
    ========================================================= */
 window.LEAGUE_DATA = {
-  "updated": "2026-12-10T03:55:33.293Z",
+  "updated": "2026-12-10T03:55:59.519Z",
   "league": {
     "name": "Metroball Winnipeg",
     "tagline": "Filipino Intertown Basketball League",
@@ -53,105 +53,8 @@ window.LEAGUE_DATA = {
       "division": ""
     }
   ],
-  "players": [
-    {
-      "id": "pmxgls7ti3lo0",
-      "team": "tes-7ti",
-      "num": 0,
-      "name": "TEST1 TEST2",
-      "pos": "G",
-      "stats": {}
-    },
-    {
-      "id": "pmxgls7ti4dey",
-      "team": "tes-7ti",
-      "num": 0,
-      "name": "TEST3 TEST4",
-      "pos": "G",
-      "stats": {}
-    },
-    {
-      "id": "pmxgls7tiv25q",
-      "team": "tes-7ti",
-      "num": 0,
-      "name": "TEST5 TEST6",
-      "pos": "G",
-      "stats": {}
-    },
-    {
-      "id": "pmxgls7ties7k",
-      "team": "tes-7ti",
-      "num": 0,
-      "name": "TEST7 TEST8",
-      "pos": "G",
-      "stats": {}
-    },
-    {
-      "id": "pmxgls7tivuc8",
-      "team": "tes-7ti",
-      "num": 0,
-      "name": "TEST9 TEST0",
-      "pos": "G",
-      "stats": {}
-    }
-  ],
-  "games": [
-    {
-      "id": 1,
-      "season": "w2627",
-      "week": 1,
-      "date": "2026-12-08",
-      "time": "111",
-      "location": "Your Venue Name, Winnipeg, MB",
-      "court": "2",
-      "home": "tes-7ti",
-      "away": "wpg-cc2",
-      "homeScore": 17,
-      "awayScore": 0,
-      "lines": [
-        {
-          "p": "pmxgls7ti3lo0",
-          "t": "tes-7ti",
-          "pts": 10,
-          "reb": 2,
-          "ast": 4,
-          "threes": 4
-        },
-        {
-          "p": "pmxgls7ti4dey",
-          "t": "tes-7ti",
-          "pts": 1,
-          "reb": 21,
-          "ast": 5,
-          "threes": 0
-        },
-        {
-          "p": "pmxgls7tiv25q",
-          "t": "tes-7ti",
-          "pts": 2,
-          "reb": 0,
-          "ast": 2,
-          "threes": 0
-        },
-        {
-          "p": "pmxgls7ties7k",
-          "t": "tes-7ti",
-          "pts": 2,
-          "reb": 2,
-          "ast": 5,
-          "threes": 0
-        },
-        {
-          "p": "pmxgls7tivuc8",
-          "t": "tes-7ti",
-          "pts": 2,
-          "reb": 1,
-          "ast": 0,
-          "threes": 0
-        }
-      ]
-    }
-  ],
+  "players": [],
+  "games": [],
   "news": [],
   "fees": [
     {
