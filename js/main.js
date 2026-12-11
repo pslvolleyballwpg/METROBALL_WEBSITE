@@ -207,11 +207,55 @@
     }
     if (howPO) howPO.style.display = SEASON.playoffs ? "" : "none"; // no playoffs note for this season: hide the empty line
     const news = [...D.news].sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, 4);
-    $("#news").innerHTML = news.map(n => `<div class="news-item"><time>${fmtDate(n.date, { month: "long", day: "numeric", year: "numeric" })}</time><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p></div>`).join("") || "<p>No news yet.</p>";
+    // each post: text on the left, its photos (from Admin → News) on the right
+    const newsBox = $("#news");
+    newsBox.innerHTML = news.map(n => {
+      const photos = (n.photos || []).filter(p => p && p.src);
+      const text = `<time>${fmtDate(n.date, { month: "long", day: "numeric", year: "numeric" })}</time><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p>`;
+      if (!photos.length) return `<div class="news-item">${text}</div>`;
+      const pics = photos.map((p, i) => `<button type="button" class="news-pic" data-news="${esc(n.id)}" data-i="${i}" aria-label="Open photo ${i + 1} of ${photos.length}">${MB.img(p.src, n.title, 'loading="lazy"')}</button>`).join("");
+      return `<div class="news-item has-photos"><div class="news-text">${text}</div><div class="news-photos${photos.length === 2 ? " two" : ""}">${pics}</div></div>`;
+    }).join("") || "<p>No news yet.</p>";
+    MB.showLocalMedia(newsBox);
+    newsBox.addEventListener("click", e => {
+      const b = e.target.closest(".news-pic"); if (!b) return;
+      const n = D.news.find(x => String(x.id) === b.dataset.news); if (!n) return;
+      openNewsPhoto(n, +b.dataset.i);
+    });
     initSponsors();
     const teamsInSeason = new Set(games.flatMap(g => [g.home, g.away]));
     const counts = { teams: D.teams.length, players: D.players.length, games: games.length };
     $$("[data-count]").forEach(el => el.textContent = counts[el.dataset.count]);
+  }
+
+  /* ---------- News photo viewer (home page) ---------- */
+  function openNewsPhoto(n, start) {
+    const photos = (n.photos || []).filter(p => p && p.src); if (!photos.length) return;
+    let cur = start;
+    const lb = document.createElement("div");
+    lb.className = "lightbox open"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true");
+    lb.innerHTML = `<button class="lb-close" aria-label="Close">✕</button><button class="lb-nav lb-prev" aria-label="Previous photo">‹</button>
+      <figure><div class="lb-img"></div><figcaption></figcaption></figure><button class="lb-nav lb-next" aria-label="Next photo">›</button>`;
+    const show = () => {
+      $(".lb-img", lb).innerHTML = MB.img(photos[cur].src, n.title);
+      MB.showLocalMedia(lb);
+      $("figcaption", lb).innerHTML = `<b>${esc(n.title)}</b><span>${photos.length > 1 ? `${cur + 1} of ${photos.length}` : ""}</span>`;
+      $(".lb-prev", lb).hidden = cur === 0; $(".lb-next", lb).hidden = cur === photos.length - 1;
+    };
+    const step = d => { const k = cur + d; if (k >= 0 && k < photos.length) { cur = k; show(); } };
+    const close = () => { lb.remove(); document.body.style.overflow = ""; document.removeEventListener("keydown", key); };
+    const key = e => { if (e.key === "Escape") close(); if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); };
+    lb.addEventListener("click", e => {
+      if (e.target.closest(".lb-prev")) return step(-1);
+      if (e.target.closest(".lb-next")) return step(1);
+      if (e.target === lb || e.target.closest(".lb-close")) close();
+    });
+    let x0 = null;
+    lb.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); x0 = null; });
+    document.addEventListener("keydown", key);
+    document.body.appendChild(lb); document.body.style.overflow = "hidden";
+    show();
   }
 
   /* ---------- Sponsor band (home page) ---------- */
