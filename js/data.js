@@ -1,9 +1,9 @@
 /* =========================================================
    METROBALL WINNIPEG — LEAGUE DATA
-   Published from the Admin page: 2026-12-10, 7:34:48 p.m.
+   Published from the Admin page: 2026-12-10, 7:36:19 p.m.
    ========================================================= */
 window.LEAGUE_DATA = {
-  "updated": "2026-12-11T00:34:48.509Z",
+  "updated": "2026-12-11T00:36:19.059Z",
   "league": {
     "name": "Metroball Winnipeg",
     "tagline": "RepYourRoots",
@@ -26,7 +26,7 @@ window.LEAGUE_DATA = {
       "stats",
       "gallery"
     ],
-    "howItWorks": "*  Team and free agent online registration available\n* Every Sunday game\n* Certified Referees\n* Full Stats tracked and posted every game "
+    "howItWorks": "Team and free agent online registration available\nEvery Sunday game\nCertified Referees\nFull Stats tracked and posted every game "
   },
   "seasons": [
     {
