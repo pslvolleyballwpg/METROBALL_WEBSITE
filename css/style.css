@@ -20,9 +20,11 @@
   --shadow: 0 10px 30px rgba(43, 18, 80, .12);
   --sunset: linear-gradient(180deg, #5b2bd6 0%, #b43bb8 35%, #ff3d8b 60%, #ff7a1a 82%, #ffc21a 100%);
   --sunset-x: linear-gradient(90deg, #2d6bff 0%, #8a3cf0 28%, #ff2d8a 58%, #ff7a1a 82%, #ffc21a 100%);
-  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
-  --body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --script: "Yellowtail", "Brush Script MT", cursive;
+  /* All text uses Gotham. Gotham is a paid font: load it with your Adobe Fonts
+     or Hoefler&Co web-font kit. Montserrat is the closest free fallback. */
+  --display: "Gotham", "Montserrat", "Helvetica Neue", Arial, sans-serif;
+  --body: "Gotham", "Montserrat", "Helvetica Neue", Arial, sans-serif;
+  --script: "Gotham", "Montserrat", "Helvetica Neue", Arial, sans-serif;
   --max: 1180px;
 }
 
