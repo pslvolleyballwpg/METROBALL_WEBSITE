@@ -1,9 +1,9 @@
 /* =========================================================
    METROBALL WINNIPEG — LEAGUE DATA
-   Published from the Admin page: 2026-12-10, 7:36:27 p.m.
+   Published from the Admin page: 2026-12-10, 7:38:56 p.m.
    ========================================================= */
 window.LEAGUE_DATA = {
-  "updated": "2026-12-11T00:36:27.938Z",
+  "updated": "2026-12-11T00:38:56.007Z",
   "league": {
     "name": "Metroball Winnipeg",
     "tagline": "RepYourRoots",
@@ -59,7 +59,16 @@ window.LEAGUE_DATA = {
       "amount": 160,
       "start": "",
       "end": "",
-      "note": "registration fee may be reduced based on team roster size."
+      "note": "Registration fee may be reduced based on team roster size."
+    },
+    {
+      "id": "fmxi9a59gs0ge",
+      "label": "Full team — early bird",
+      "for": "team",
+      "amount": 1500,
+      "start": "",
+      "end": "2027-01-02",
+      "note": "full payment must be received by January 2, 2027"
     }
   ],
   "gallery": [
