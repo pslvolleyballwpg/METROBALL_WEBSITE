@@ -690,7 +690,7 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
   const TRASH_KEY = "metroball-media-trash";
   const getTrash = () => { try { return JSON.parse(localStorage.getItem(TRASH_KEY)) || []; } catch { return []; } };
   const setTrash = list => localStorage.setItem(TRASH_KEY, JSON.stringify([...new Set(list)]));
-  const usedPaths = () => new Set([...D.gallery.map(p => p.src), ...D.sponsors.map(x => x.logo)].filter(p => MB.isLocalPath(p)));
+  const usedPaths = () => new Set([...D.gallery.map(p => p.src), ...D.sponsors.map(x => x.logo), ...D.news.flatMap(n => (n.photos || []).map(p => p.src))].filter(p => MB.isLocalPath(p)));
   const blobB64 = b => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1]); fr.onerror = rej; fr.readAsDataURL(b); });
   async function pendingMedia() {
     const used = usedPaths(), out = [];
@@ -717,7 +717,7 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
     if (!MB.isLocalPath(path) || usedPaths().has(path)) return;
     const rc = await MB.media.rec(path);
     if (rc) await MB.media.del(path);
-    if ((!rc || rc.uploaded) && /^images\/(gallery|sponsors)\//.test(path)) setTrash([...getTrash(), path]);
+    if ((!rc || rc.uploaded) && /^images\/(gallery|sponsors|news)\//.test(path)) setTrash([...getTrash(), path]);
     refreshMedia();
   }
   function loadImg(file) { return new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error("decode")); im.src = u; }); }
@@ -757,6 +757,21 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
     render();
     if (bad.length) alert(`These couldn't be read, so they weren't added:\n\n• ${bad.join("\n• ")}\n\niPhone HEIC photos may need to be saved as JPG first (or set the camera to "Most Compatible").`);
   }
+  // photos for a news post: made smaller, saved in this browser until publishing
+  async function newsPhotoFiles(files, title) {
+    files = [...(files || [])].filter(f => f && f.size && (/^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic|heif|avif)$/i.test(f.name)));
+    const out = [], bad = [];
+    for (const f of files) {
+      try {
+        const { blob, ext, w, h } = await shrink(f, 1600, "photo");
+        const path = `images/news/${today()}-${slug(title || baseName(f)) || "news"}-${rand()}.${ext}`;
+        await MB.media.put(path, blob);
+        out.push({ src: path, w, h });
+      } catch { bad.push(f.name); }
+    }
+    if (bad.length) alert(`These couldn't be read, so they weren't added:\n\n• ${bad.join("\n• ")}\n\niPhone HEIC photos may need to be saved as JPG first (or set the camera to "Most Compatible").`);
+    return out;
+  }
   async function newLogo(file, name) {
     const { blob, ext } = await shrink(file, 600, "logo");
     const path = `images/sponsors/${slug(name) || "sponsor"}-${rand()}.${ext}`;
@@ -765,16 +780,31 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
   }
 
   /* ---------- News ---------- */
+  const newsThumbs = n => `<div class="news-photo-row">
+      ${(n.photos || []).map((p, i) => `<div class="news-thumb">${MB.img(p.src, "", 'loading="lazy"')}<button type="button" class="news-thumb-x" title="Remove this photo" data-act="newsPhotoDel" data-id="${esc(n.id)}" data-i="${i}">✕</button></div>`).join("")}
+      <label class="btn btn-outline btn-sm news-add-photo">📷 ${(n.photos || []).length ? "Add more photos" : "Add photos"}<input type="file" accept="image/*" multiple data-newsphotos="${esc(n.id)}" hidden></label>
+    </div>`;
   VIEWS.news = () => `
+    <style>
+      .news-photo-row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:10px; }
+      .news-thumb { position:relative; width:120px; height:90px; border-radius:8px; overflow:hidden; background:#eef0f6; }
+      .news-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+      .news-thumb-x { position:absolute; top:4px; right:4px; width:24px; height:24px; border:0; border-radius:50%; background:rgba(0,0,0,.65); color:#fff; cursor:pointer; font-size:12px; line-height:24px; padding:0; }
+      .news-thumb-x:hover { background:var(--red, #d7141a); }
+      .news-add-photo { cursor:pointer; }
+    </style>
     <h1>News</h1>
-    <p class="sub">The four newest posts appear on the home page.</p>
+    <p class="sub">The four newest posts appear on the home page. Add photos to a post and they show under its story.</p>
+    ${MB.media && MB.media.memoryOnly ? `<div class="panel" style="background:#fff6d6;border:1px solid #f0d67a">⚠️ This browser isn't letting the admin page save photos (this happens in private/incognito windows). You can still add photos, but <b>publish before you close or reload this page</b>, or they'll be lost.</div>` : ""}
     <form class="panel" data-form="addNews">
       <h2>➕ Post news</h2>
       <div class="form-row">
-        <div class="f"><label>Date</label><input name="date" type="date" value="${new Date().toISOString().slice(0, 10)}" required></div>
+        <div class="f"><label>Date</label><input name="date" type="date" value="${today()}" required></div>
         <div class="f lg"><label>Headline</label><input name="title" required></div>
       </div>
       <div class="form-row" style="margin-top:10px"><div class="f lg"><label>Story</label><textarea name="body" required></textarea></div></div>
+      <div class="form-row" style="margin-top:10px"><div class="f lg"><label>Photos (optional, you can pick several)</label><input name="photos" type="file" accept="image/*" multiple></div></div>
+      <p class="hint" style="margin:6px 0 0">Big photos are made smaller automatically so the website stays fast.</p>
       <div class="form-row" style="margin-top:10px"><button class="btn btn-red">Post</button></div>
     </form>
     ${D.news.length ? `<div class="form-row" style="margin:0 0 12px"><label class="chk">${selAll("news", D.news.map(n => n.id))} Select all posts</label></div>` : ""}
@@ -786,6 +816,7 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
         ${delBtn("news", n.id)}
       </div>
       <div class="form-row" style="margin-top:10px"><div class="f lg">${bind("news", n.id, "body", n.body, { area: 1 })}</div></div>
+      ${newsThumbs(n)}
     </div>`).join("")}`;
 
   /* the home page's "How It Works" points, as they are in index.html */
@@ -1119,6 +1150,12 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
     if (act === "boxClose") return closeBoxEditor();
     if (act === "boxSave") return saveBoxEditor(b.dataset.score === "1");
     if (act === "spMove") { const i = D.sponsors.findIndex(x => String(x.id) === b.dataset.id), j = i + +b.dataset.dir; if (i < 0 || j < 0 || j >= D.sponsors.length) return; [D.sponsors[i], D.sponsors[j]] = [D.sponsors[j], D.sponsors[i]]; save("Order updated"); return render(); }
+    if (act === "newsPhotoDel") {
+      const n = find("news", b.dataset.id), i = +b.dataset.i; if (!n || !n.photos || !n.photos[i]) return;
+      if (!confirm("Remove this photo from the post?")) return;
+      const [gone] = n.photos.splice(i, 1);
+      save("Photo removed"); forgetMedia(gone.src); return render();
+    }
     if (act === "feeAdd") { D.fees = D.fees || []; D.fees.push({ id: uid("f"), label: "New fee", for: "team", amount: 0, start: "", end: "", note: "" }); save("Fee added"); return render(); }
     if (act === "regCloseAll") { if (!confirm("Close ALL registration forms?\n\nAfter you publish, visitors will see your closed message instead of the forms. You can reopen any time.")) return; D.league.regClosed = true; save("All registrations closed"); return render(); }
     if (act === "regReopen") { D.league.regClosed = false; save("Registration reopened"); return render(); }
@@ -1164,6 +1201,7 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
       if (c === "players") D.games.forEach(g => { if (g.lines) g.lines = g.lines.filter(l => !ids.includes(l.p)); });
       D[c] = D[c].filter(x => !ids.includes(String(x.id)));
       if (c === "gallery" || c === "sponsors") items.forEach(o => forgetMedia(c === "gallery" ? o.src : o.logo));
+      if (c === "news") items.forEach(o => (o.photos || []).forEach(p => forgetMedia(p.src)));
     }
     ids.forEach(id => sel[c].delete(id));
     save(`Deleted ${n} ${noun}`); render();
@@ -1312,6 +1350,22 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
     } catch (err) { btn.disabled = false; btn.textContent = "Connect & test"; alert("❌ " + err.message); }
   });
 
+  // Post news with photos (needs to read files, so it's handled here)
+  content.addEventListener("submit", async e => {
+    const form = e.target.closest('[data-form="addNews"]'); if (!form) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const fd = new FormData(form), v = k => String(fd.get(k) || "").trim(), btn = form.querySelector("button");
+    const files = fd.getAll("photos").filter(f => f && f.size);
+    let photos = [];
+    if (files.length) {
+      btn.disabled = true; btn.textContent = `Adding ${files.length} ${files.length === 1 ? "photo" : "photos"}…`;
+      photos = await newsPhotoFiles(files, v("title"));
+    }
+    D.news.push({ id: uid("n"), date: v("date"), title: v("title"), body: v("body"), photos });
+    save(photos.length ? `News posted with ${photos.length} ${photos.length === 1 ? "photo" : "photos"}` : "News posted");
+    refreshMedia(); render();
+  });
+
   // Sponsors and photo links (need to read files, so they're handled here)
   content.addEventListener("submit", async e => {
     const form = e.target.closest('[data-form="addSponsor"], [data-form="addPhotoUrl"]'); if (!form) return;
@@ -1337,6 +1391,13 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
   content.addEventListener("change", async e => {
     const el = e.target;
     if (el.id === "gal-files") { await addPhotos(el.files); el.value = ""; return; }
+    if (el.dataset.newsphotos) {
+      const n = find("news", el.dataset.newsphotos); if (!n || !el.files.length) return;
+      const lbl = el.closest("label"); if (lbl) lbl.firstChild.textContent = "Adding… ";
+      const added = await newsPhotoFiles(el.files, n.title); el.value = "";
+      if (added.length) { n.photos = [...(n.photos || []), ...added]; save(`${added.length} ${added.length === 1 ? "photo" : "photos"} added to the post`); refreshMedia(); }
+      return render();
+    }
     if (el.dataset.relogo) {
       const sp = find("sponsors", el.dataset.relogo), file = el.files[0]; if (!sp || !file) return;
       try { const old = sp.logo; sp.logo = await newLogo(file, sp.name); save("Logo updated"); forgetMedia(old); refreshMedia(); render(); }
@@ -1400,7 +1461,6 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
         });
         save(`${n} games added`); break;
       }
-      case "addNews": D.news.push({ id: uid("n"), date: v("date"), title: v("title"), body: v("body") }); save("News posted"); break;
       default: return;
     }
     render();
