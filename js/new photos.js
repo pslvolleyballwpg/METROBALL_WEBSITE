@@ -14,11 +14,13 @@
   // styles
   var css = document.createElement("style");
   css.textContent =
-    ".news-photos{display:grid;gap:6px;margin:12px 0 4px;grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}" +
-    ".news-photos.one{grid-template-columns:1fr}" +
-    ".news-photos.two{grid-template-columns:1fr 1fr}" +
-    ".news-photos button{all:unset;cursor:zoom-in;display:block;border-radius:8px;overflow:hidden;background:#eee;aspect-ratio:4/3}" +
-    ".news-photos.one button{aspect-ratio:16/9}" +
+    ".news-has-photos{display:flex !important;gap:16px;align-items:flex-start}" +
+    ".news-has-photos>.news-text{flex:1 1 auto;min-width:0}" +
+    ".news-photos{flex:0 0 170px;width:170px;display:grid;gap:6px;grid-template-columns:1fr 1fr}" +
+    ".news-photos button{all:unset;cursor:zoom-in;display:block;border-radius:8px;overflow:hidden;background:#eee;aspect-ratio:1}" +
+    ".news-photos button:first-child{grid-column:1/-1;aspect-ratio:4/3}" +
+    ".news-photos.two button:first-child{grid-column:auto;aspect-ratio:1}" +
+    "@media (max-width:520px){.news-has-photos{flex-direction:column}.news-photos{width:100%;flex-basis:auto}}" +
     ".news-photos img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}" +
     ".news-photos button:hover img{transform:scale(1.04)}" +
     ".news-photos button:focus-visible{outline:3px solid #ff2d8a;outline-offset:2px}" +
@@ -57,8 +59,20 @@
       div.innerHTML = photos.map(function (p) {
         return '<button type="button" data-full="' + esc(p.src) + '" aria-label="Open photo">' + imgTag(p.src, p.caption || n.title) + "</button>";
       }).join("");
-      if (found.item !== found.head) found.item.appendChild(div);            // post has its own block: photos at the end of it
-      else (found.head.nextElementSibling || found.head).after(div);          // headline sits straight in the box: photos after the story
+      var item = found.item;
+      if (item === found.head) {                                              // headline sits straight in the box: group it with its story
+        item = document.createElement("div");
+        found.head.before(item);
+        var story = found.head.nextElementSibling;
+        item.appendChild(found.head);
+        if (story && !story.querySelector("h1,h2,h3,h4")) item.appendChild(story);
+      }
+      var text = document.createElement("div");
+      text.className = "news-text";
+      while (item.firstChild) text.appendChild(item.firstChild);
+      item.appendChild(text);
+      item.appendChild(div);                                                   // photos on the right
+      item.classList.add("news-has-photos");
       if (window.MB && window.MB.showLocalMedia) { try { window.MB.showLocalMedia(div); } catch (e) {} }
     });
   }
