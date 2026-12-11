@@ -1,3 +1,7 @@
+/* =========================================================
+   METROBALL WINNIPEG — MAIN STYLESHEET
+   Brand colours come straight from the logo.
+   ========================================================= */
 :root {
   /* Season 6 "sunset" theme */
   --red: #ff2d8a;         /* hot pink: main accent */
@@ -39,7 +43,7 @@ a { color: var(--blue); }
 h1, h2, h3, h4 {
   font-family: var(--display);
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   text-transform: uppercase;
   letter-spacing: .01em;
   line-height: 1.02;
@@ -57,7 +61,7 @@ h1, h2, h3, h4 {
 .nav-wrap { display: flex; align-items: center; justify-content: space-between; height: 72px; }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--white); }
 .brand img { height: 54px; width: auto; }
-.brand-text { font-family: var(--display); font-style: italic; font-weight: 800; font-size: 26px; line-height: .9; text-transform: uppercase; }
+.brand-text { font-family: var(--display); font-style: normal; font-weight: 800; font-size: 26px; line-height: .9; text-transform: uppercase; }
 .brand-text small { display: block; font-size: 13px; letter-spacing: .32em; color: var(--gold); font-weight: 700; }
 .nav { display: flex; gap: 4px; }
 .nav a {
@@ -100,7 +104,7 @@ h1, h2, h3, h4 {
 .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
 .btn {
   display: inline-flex; align-items: center; gap: 8px;
-  font-family: var(--display); font-weight: 800; font-style: italic; text-transform: uppercase;
+  font-family: var(--display); font-weight: 800; font-style: normal; text-transform: uppercase;
   font-size: 19px; letter-spacing: .03em;
   padding: 13px 26px; border-radius: 10px; border: 2px solid transparent;
   text-decoration: none; cursor: pointer; transition: transform .12s, background .15s;
@@ -158,7 +162,7 @@ th.sorted { background: var(--blue); }
 .badge {
   display: inline-grid; place-items: center; flex: 0 0 auto;
   width: 34px; height: 34px; border-radius: 9px; color: var(--white);
-  font-family: var(--display); font-style: italic; font-weight: 800; font-size: 13px; letter-spacing: .02em;
+  font-family: var(--display); font-style: normal; font-weight: 800; font-size: 13px; letter-spacing: .02em;
   box-shadow: inset 0 -3px 0 rgba(0,0,0,.2);
 }
 .badge.lg { width: 64px; height: 64px; border-radius: 16px; font-size: 22px; }
@@ -241,7 +245,7 @@ th.sorted { background: var(--blue); }
 .feature { padding: 28px; border-radius: var(--radius); background: var(--ink-2); border-top: 4px solid var(--red); }
 .feature:nth-child(2) { border-top-color: var(--blue); }
 .feature:nth-child(3) { border-top-color: var(--gold); }
-.feature .num { font-family: var(--display); font-weight: 800; font-style: italic; font-size: 56px; line-height: 1; }
+.feature .num { font-family: var(--display); font-weight: 800; font-style: normal; font-size: 56px; line-height: 1; }
 .feature p { color: #c3c7e6; margin: 6px 0 0; }
 
 /* ---------- CTA band ---------- */
@@ -353,7 +357,7 @@ textarea { min-height: 120px; resize: vertical; }
 .reg-pick:hover { border-color: var(--blue); transform: translateY(-2px); }
 .reg-pick.on { border-color: var(--red); box-shadow: 0 0 0 3px rgba(215,20,26,.15), var(--shadow); }
 .reg-pick-icon { font-size: 28px; width: 50px; height: 50px; display: grid; place-items: center; background: var(--paper); border-radius: 12px; flex: 0 0 auto; }
-.reg-pick b { display: block; font-family: var(--display); font-style: italic; text-transform: uppercase; font-size: 22px; line-height: 1.05; }
+.reg-pick b { display: block; font-family: var(--display); font-style: normal; text-transform: uppercase; font-size: 22px; line-height: 1.05; }
 .reg-pick small { color: var(--muted); font-size: 14px; }
 .reg-card { max-width: none; }
 .reg-intro { color: var(--muted); margin: 0 0 22px; max-width: 70ch; }
@@ -418,7 +422,7 @@ input.invalid, select.invalid { border-color: var(--red) !important; background:
 
 /* fees */
 .reg-fee { display: grid; gap: 6px; background: #f3f5ff; border-left: 4px solid var(--blue); border-radius: 8px; padding: 12px 16px; margin: -8px 0 22px; }
-.reg-fee b { font-family: var(--display); font-size: 24px; font-style: italic; margin-right: 6px; }
+.reg-fee b { font-family: var(--display); font-size: 24px; font-style: normal; margin-right: 6px; }
 .reg-fee span { color: var(--muted); font-weight: 600; }
 .price-list li.fee-upcoming { opacity: .7; }
 
