@@ -1,9 +1,9 @@
 /* =========================================================
    METROBALL WINNIPEG — LEAGUE DATA
-   Published from the Admin page: 2026-12-11, 12:22:31 p.m.
+   Published from the Admin page: 2026-12-11, 1:14:31 p.m.
    ========================================================= */
 window.LEAGUE_DATA = {
-  "updated": "2026-12-11T18:22:31.707Z",
+  "updated": "2026-12-11T19:14:31.958Z",
   "league": {
     "name": "Metroball Winnipeg",
     "tagline": "RepYourRoots",
@@ -41,7 +41,21 @@ window.LEAGUE_DATA = {
   "teams": [],
   "players": [],
   "games": [],
-  "news": [],
+  "news": [
+    {
+      "id": "nmxjd7gvpac5z",
+      "date": "2026-12-11",
+      "title": "test",
+      "body": "test",
+      "photos": [
+        {
+          "src": "images/news/2026-12-11-test-shvx.jpg",
+          "w": 1600,
+          "h": 900
+        }
+      ]
+    }
+  ],
   "fees": [
     {
       "id": "f-team",
