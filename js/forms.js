@@ -1,3 +1,16 @@
+/* =========================================================
+   METROBALL WINNIPEG — REGISTRATION FORMS
+   ---------------------------------------------------------
+   Three forms, shown on register.html:
+     • team      Team Registration (team info, roster, eligibility)
+     • interest  Team League Interest
+     • player    Player Interest (free agents)
+   Sign-ups are sent to your Google Sheet (see README →
+   "Registration forms"). The Admin page reads them back,
+   so you can view, update and export every sign-up.
+   You can change labels and text below. Field labels (or "col",
+   where given) are the column names in the Google Sheet.
+   ========================================================= */
 (function () {
   "use strict";
 
@@ -65,7 +78,7 @@
       icon: "👤",
       intro: "Submit your player interest form, and our league organizers will help connect you with teams looking for players. Please note: submitting this form does not guarantee team placement. Final team selection and placement will be determined by team availability.",
       button: "Submit Player Interest",
-      adminCols: ["Player name", "Division", "Year of birth", "Email address", "Facebook Messenger contact"],
+      adminCols: ["Player name", "Division", "Year of birth", "Place of birth", "Email address", "Facebook Messenger contact"],
       steps: [{ fields: [
         { k: "name", label: "Player name", type: "name", req: 1 },
         { k: "email", label: "Email address", type: "email", half: 1, ph: "name@example.com", help: "Optional if you give your Facebook Messenger contact." },
