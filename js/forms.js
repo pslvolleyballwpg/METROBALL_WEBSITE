@@ -1,16 +1,3 @@
-/* =========================================================
-   METROBALL WINNIPEG — REGISTRATION FORMS
-   ---------------------------------------------------------
-   Three forms, shown on register.html:
-     • team      Team Registration (team info, roster, eligibility)
-     • interest  Team League Interest
-     • player    Player Interest (free agents)
-   Sign-ups are sent to your Google Sheet (see README →
-   "Registration forms"). The Admin page reads them back,
-   so you can view, update and export every sign-up.
-   You can change labels and text below. Field labels (or "col",
-   where given) are the column names in the Google Sheet.
-   ========================================================= */
 (function () {
   "use strict";
 
@@ -84,7 +71,8 @@
         { k: "email", label: "Email address", type: "email", half: 1, ph: "name@example.com", help: "Optional if you give your Facebook Messenger contact." },
         { k: "messenger", label: "Facebook Messenger contact", half: 1, ph: "Facebook profile name", help: "Optional if you give your email." },
         { k: "yob", label: "Year of birth", type: "year", req: 1, half: 1 },
-        { k: "division", label: "Division", type: "division", req: 1, half: 1 },
+        { k: "pob", label: "Place of birth", req: 1, half: 1, ph: "City, province/state, country" },
+        { k: "division", label: "Division", type: "division", req: 1 },
         { type: "note", text: "Disclaimer: By submitting this form, I acknowledge that I am willing to pay or share the team fee. Signing up does not guarantee that Metroball will find a team for me." },
         { k: "agree", col: "Agrees to disclaimer", type: "check", req: 1, label: "I have read and agree to the disclaimer above." }
       ] }],
@@ -153,9 +141,9 @@
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const S = settings();
   const YEAR = new Date().getFullYear();
-  const blankPlayer = () => ({ first: "", last: "", num: "", cls: "", origin: "", yob: "" });
+  const blankPlayer = () => ({ first: "", last: "", num: "", cls: "", origin: "", yob: "", pob: "" });
   const nameStr = v => v && typeof v === "object" ? [v.first, v.last].map(s => (s || "").trim()).filter(Boolean).join(" ") : String(v || "").trim();
-  const filled = p => ["first", "last", "num", "cls", "origin", "yob"].some(k => String(p[k] || "").trim());
+  const filled = p => ["first", "last", "num", "cls", "origin", "yob", "pob"].some(k => String(p[k] || "").trim());
 
   const fromUrl = new URLSearchParams(location.search).get("form") || location.hash.slice(1);
   let key = FORMS[fromUrl] ? fromUrl : "team";
@@ -224,10 +212,11 @@
       <td><select data-rk="cls" aria-label="Player ${i + 1} classification"><option value="">Choose…</option>${CLASSES.map(c => `<option${c === p.cls ? " selected" : ""}>${c}</option>`).join("")}</select></td>
       <td><input data-rk="origin" value="${esc(p.origin)}" placeholder="Province/region of origin" aria-label="Player ${i + 1} province or region of origin"></td>
       <td><input data-rk="yob" value="${esc(p.yob)}" type="number" inputmode="numeric" min="1940" max="${YEAR}" placeholder="Birth year" aria-label="Player ${i + 1} year of birth"></td>
+      <td><input data-rk="pob" value="${esc(p.pob || "")}" placeholder="City, country" aria-label="Player ${i + 1} place of birth"></td>
       <td><button type="button" class="r-del" data-rdel="${i}" title="Remove player" aria-label="Remove player ${i + 1}">✕</button></td></tr>`).join("");
     return `<div class="field full">
       <p class="reg-help" style="margin:0 0 10px">Add every player on your roster (${S.rosterMin} to ${S.rosterMax} players). Full legal names, please. Players may be asked for ID.</p>
-      <div class="roster-wrap"><table class="roster"><thead><tr><th></th><th>First name *</th><th>Last name *</th><th>Jersey #</th><th>Classification *</th><th>Province/region of origin</th><th>Year of birth *</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="roster-wrap"><table class="roster"><thead><tr><th></th><th>First name *</th><th>Last name *</th><th>Jersey #</th><th>Classification *</th><th>Province/region of origin</th><th>Year of birth *</th><th>Place of birth *</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
       <div class="roster-foot"><button type="button" class="btn btn-ghost-dark" data-radd${st.roster.length >= S.rosterMax ? " disabled" : ""}>＋ Add player</button><span id="roster-sum">${rosterSummary()}</span></div>
     </div>`;
   }
@@ -315,6 +304,7 @@
         if (!p.last.trim()) { miss.push("last name"); bad.push(cell("last")); }
         if (!p.cls) { miss.push("classification"); bad.push(cell("cls")); }
         if (!yearOk(p.yob)) { miss.push("year of birth"); bad.push(cell("yob")); }
+        if (!String(p.pob || "").trim()) { miss.push("place of birth"); bad.push(cell("pob")); }
         if (miss.length) errs.push(`Player ${i + 1}: add ${miss.join(", ")}.`);
         if (String(p.num).trim() !== "") {
           if (seen[p.num] !== undefined) { errs.push(`Players ${seen[p.num] + 1} and ${i + 1} both wear #${p.num}.`); bad.push(cell("num")); }
@@ -353,11 +343,11 @@
       data.push([fd.col || fd.label, fd.type === "name" ? nameStr(v) : fd.type === "check" ? (v ? "Yes" : "No") : String(v || "").trim()]);
     }));
     if (key !== "interest") { const fs = currentFees(FEE_FOR[key]); if (fs.length) data.push(["Fee at sign-up", fs.map(x => `${money(x.amount)} (${x.label})`).join("; ")]); }
-    const roster = key === "team" ? st.roster.filter(filled).map(p => ({ name: nameStr(p), num: String(p.num).trim(), cls: p.cls, origin: p.origin.trim(), yob: String(p.yob).trim() })) : null;
+    const roster = key === "team" ? st.roster.filter(filled).map(p => ({ name: nameStr(p), num: String(p.num).trim(), cls: p.cls, origin: p.origin.trim(), yob: String(p.yob).trim(), pob: String(p.pob || "").trim() })) : null;
     return { form: key, formTitle: f.title, season: S.season, data, roster };
   }
   const asText = p => p.data.map(([k, v]) => `${k}: ${v}`).join("\n") +
-    (p.roster ? `\n\nROSTER (${p.roster.length} players)\n` + p.roster.map((r, i) => `${i + 1}. ${r.name}${r.num ? " #" + r.num : ""} · ${r.cls} · ${r.origin || "-"} · born ${r.yob}`).join("\n") : "");
+    (p.roster ? `\n\nROSTER (${p.roster.length} players)\n` + p.roster.map((r, i) => `${i + 1}. ${r.name}${r.num ? " #" + r.num : ""} · ${r.cls} · ${r.origin || "-"} · born ${r.yob}${r.pob ? " in " + r.pob : ""}`).join("\n") : "");
 
   async function send() {
     const p = payload();
