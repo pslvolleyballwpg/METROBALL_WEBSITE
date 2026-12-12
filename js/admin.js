@@ -932,8 +932,8 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
       const roster = k === "team" ? regRoster(r) : [];
       return `<tr><td colspan="${useCols.length + 4}" style="background:#f7f8fc;padding:14px 16px">
         <div class="reg-detail">${hs.map(h => `<div><span>${esc(h)}</span><b>${h === "Submitted" ? fmtWhen(r[h]) : esc(r[h] === "" ? "—" : r[h])}</b></div>`).join("")}<div><span>Reference</span><b>${esc(r.ID)}</b></div></div>
-        ${roster.length ? `<h3 style="margin:16px 0 8px">Roster · ${roster.length} players</h3><table class="atable" style="background:#fff"><thead><tr><th>#</th><th>Jersey</th><th>Player</th><th>Classification</th><th>Province/region of origin</th><th>Year of birth</th></tr></thead><tbody>
-          ${roster.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.num)}</td><td><b>${esc(p.name)}</b></td><td>${esc(p.cls)}</td><td>${esc(p.origin)}</td><td>${esc(p.yob)}</td></tr>`).join("")}</tbody></table>` : ""}
+        ${roster.length ? `<h3 style="margin:16px 0 8px">Roster · ${roster.length} players</h3><table class="atable" style="background:#fff"><thead><tr><th>#</th><th>Jersey</th><th>Player</th><th>Classification</th><th>Province/region of origin</th><th>Year of birth</th><th>Place of birth</th></tr></thead><tbody>
+          ${roster.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.num)}</td><td><b>${esc(p.name)}</b></td><td>${esc(p.cls)}</td><td>${esc(p.origin)}</td><td>${esc(p.yob)}</td><td>${esc(p.pob || "")}</td></tr>`).join("")}</tbody></table>` : ""}
       </td></tr>`;
     };
     const addLabel = k === "player" ? "Add as free agent" : "Add to league";
@@ -1031,8 +1031,8 @@ window.LEAGUE_DATA = ` + JSON.stringify(D, null, 2) + ";\n";
   const stamp = () => new Date().toISOString().slice(0, 10);
   const fileSlug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const tableOf = (k, rows) => { const hs = regHeaders(k); return [hs, rows.map(r => hs.map(h => h === "Submitted" ? fmtWhen(r[h]) : r[h]))]; };
-  const rosterTable = rows => [["Registration ID", "Team", "Division", "Jersey #", "Player", "Classification", "Province/region of origin", "Year of birth"],
-    rows.flatMap(r => regRoster(r).map(p => [r.ID, r["Team name"], r.Division, p.num, p.name, p.cls, p.origin, p.yob]))];
+  const rosterTable = rows => [["Registration ID", "Team", "Division", "Jersey #", "Player", "Classification", "Province/region of origin", "Year of birth", "Place of birth"],
+    rows.flatMap(r => regRoster(r).map(p => [r.ID, r["Team name"], r.Division, p.num, p.name, p.cls, p.origin, p.yob, p.pob || ""]))];
   function regXls() {
     const xml = s => String(s ?? "").replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
     const sheet = (name, [hs, rows]) => `<Worksheet ss:Name="${xml(name.slice(0, 31))}"><Table>${[hs, ...rows].map((r, i) => `<Row>${r.map(v => { const n = i > 0 && v !== "" && v !== null && /^-?\d+(\.\d+)?$/.test(String(v)) && String(v).length < 12; return `<Cell${i === 0 ? ' ss:StyleID="h"' : ""}><Data ss:Type="${n ? "Number" : "String"}">${xml(v)}</Data></Cell>`; }).join("")}</Row>`).join("")}</Table></Worksheet>`;
