@@ -1,15 +1,15 @@
 /* =========================================================
    METROBALL WINNIPEG — LEAGUE DATA
-   Published from the Admin page: 2026-12-12, 3:59:47 p.m.
+   Published from the Admin page: 2026-12-12, 11:43:42 p.m.
    ========================================================= */
 window.LEAGUE_DATA = {
-  "updated": "2026-12-12T21:59:47.410Z",
+  "updated": "2026-12-13T04:43:42.274Z",
   "league": {
     "name": "Metroball Winnipeg",
     "tagline": "RepYourRoots",
     "currentSeason": "w2627",
-    "venue": "Winnipeg, MB",
-    "address": "",
+    "venue": "Maples Collegiate",
+    "address": "1330 Jefferson Avenue, Winnipeg, MB R2P 1L3",
     "email": "metroball204@gmail.com",
     "phone": "",
     "instagram": "https://instagram.com/metroball.wpg",
