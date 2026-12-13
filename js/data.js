@@ -1,9 +1,9 @@
 /* =========================================================
    METROBALL WINNIPEG — LEAGUE DATA
-   Published from the Admin page: 2026-12-13, 10:24:01 AM
+   Published from the Admin page: 2026-12-13, 10:25:46 AM
    ========================================================= */
 window.LEAGUE_DATA = {
-  "updated": "2026-12-13T15:24:01.317Z",
+  "updated": "2026-12-13T15:25:46.313Z",
   "league": {
     "name": "Metroball Winnipeg",
     "tagline": "RepYourRoots",
@@ -46,7 +46,7 @@ window.LEAGUE_DATA = {
       "id": "nmxjdxu4shi41",
       "date": "2026-12-11",
       "title": "REGISTRATION IS NOW OPEN",
-      "body": "Metroball Season 6 is coming, and we're calling all players and teams to join another exciting season of basketball!\n\nGAME DAY DETAILS\nStarting: Sunday, January 31, 2027\nSchedule: Every Sunday\nVenue: Maples Collegiate, Winnipeg, MB\n\nIndividual game times and matchups will be announced once the official schedule is finalized.\n\nREGISTRATION OPTIONS\nTeam Registration: Register your full team with roster and eligibility details.\nTeam League Interest: Let us know your team plans to join.\nPlayer Interest: Looking for a team? Submit your interest form, and we'll help connect you with teams looking for players. Placement is subject to availability.\n\nREGISTRATION FEES\nEarly Bird Full Team: $1,500 (Full payment by January 2, 2027)\nRegular Full Team: $1,600\nFree Agent: $160 (Fee may be reduced depending on team roster size.)\n\nRegister now, secure your spot, and get ready to hit the court every Sunday.\n",
+      "body": "Metroball Season 6 is coming, and we're calling all players and teams to join another exciting season of basketball!\n\nGAME DAY DETAILS\nStarting: Sunday, January 31, 2027\nSchedule: Every Sunday\nVenue: Maples Collegiate, Winnipeg, MB\n\nIndividual game times and matchups will be announced once the official schedule is finalized.\n\nREGISTRATION OPTIONS:\n\nTeam Registration: Register your full team with roster and eligibility details.\nTeam League Interest: Let us know your team plans to join.\nPlayer Interest: Looking for a team? Submit your interest form, and we'll help connect you with teams looking for players. Placement is subject to availability.\n\nREGISTRATION FEES\nEarly Bird Full Team: $1,500 (Full payment by January 2, 2027)\nRegular Full Team: $1,600\nFree Agent: $160 (Fee may be reduced depending on team roster size.)\n\nRegister now, secure your spot, and get ready to hit the court every Sunday.\n",
       "photos": [
         {
           "src": "images/news/2026-12-11-photo-test-r1hn.jpg",
