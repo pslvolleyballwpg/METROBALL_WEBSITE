@@ -1,9 +1,9 @@
 /* =========================================================
    METROBALL WINNIPEG — LEAGUE DATA
-   Published from the Admin page: 2026-12-12, 11:43:42 p.m.
+   Published from the Admin page: 2026-12-12, 11:43:46 p.m.
    ========================================================= */
 window.LEAGUE_DATA = {
-  "updated": "2026-12-13T04:43:42.274Z",
+  "updated": "2026-12-13T04:43:46.679Z",
   "league": {
     "name": "Metroball Winnipeg",
     "tagline": "RepYourRoots",
