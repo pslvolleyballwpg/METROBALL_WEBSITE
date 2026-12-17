@@ -1,9 +1,9 @@
 /* =========================================================
    METROBALL WINNIPEG — LEAGUE DATA
-   Published from the Admin page: 2026-12-16, 9:00:48 p.m.
+   Published from the Admin page: 2026-12-16, 9:01:05 p.m.
    ========================================================= */
 window.LEAGUE_DATA = {
-  "updated": "2026-12-17T03:00:48.625Z",
+  "updated": "2026-12-17T03:01:05.619Z",
   "league": {
     "name": "Metroball Winnipeg",
     "tagline": "RepYourRoots",
@@ -44,7 +44,7 @@ window.LEAGUE_DATA = {
   "news": [
     {
       "id": "nmxqz2cmjk8kq",
-      "date": "2026-12-16",
+      "date": "2026-12-11",
       "title": "Registration Now Open!",
       "body": "Metroball Season 6 is coming, and we're calling all players and teams to join another exciting season of basketball!\n\nGAME DAY DETAILS\nStarting: Sunday, January 31, 2027\nSchedule: Every Sunday\nVenue: Maples Collegiate, \n1330 Jefferson Ave. Winnipeg, MB\n\nIndividual game times and matchups will be announced once the official schedule is finalized.\n\nREGISTRATION OPTIONS:\n\nTeam Registration: \nRegister your full team with roster and eligibility details.\n\nTeam League Interest: \nLet us know your team plans to join.\n\nPlayer Interest: \nLooking for a team? Submit your interest form, and we'll help connect you with teams looking for players. Placement is subject to availability.\n\nREGISTRATION FEES\nEarly Bird Full Team: $1,500 \n(Full payment by January 2, 2027)\nRegular Full Team: $1,600\nFree Agent: $160 \n(Fee may be reduced depending on team roster size.)\n\nRegister now, secure your spot, and get ready to hit the court every Sunday.",
       "photos": [
