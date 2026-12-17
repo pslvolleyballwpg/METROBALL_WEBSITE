@@ -1,9 +1,9 @@
 /* =========================================================
    METROBALL WINNIPEG — LEAGUE DATA
-   Published from the Admin page: 2026-12-16, 9:12:33 p.m.
+   Published from the Admin page: 2026-12-16, 10:17:29 PM
    ========================================================= */
 window.LEAGUE_DATA = {
-  "updated": "2026-12-17T03:12:33.744Z",
+  "updated": "2026-12-17T03:17:29.117Z",
   "league": {
     "name": "Metroball Winnipeg",
     "tagline": "RepYourRoots",
@@ -54,6 +54,13 @@ window.LEAGUE_DATA = {
           "h": 1088
         }
       ]
+    },
+    {
+      "id": "nmxqzghpynbm7",
+      "date": "2026-12-16",
+      "title": "PRE-SEASON LEAGUE MEETING",
+      "body": "**Attention, all team captains!**\n\nOur official league rules will be released and discussed during the Captains Meeting. \n\n📅 December 27, 2026 (Sunday)\n⏰ 1:00 PM\n📍 Jeepney\n\n=Attendance= is highly encouraged. If you are unable to attend, please designate a team representative to attend on your behalf.\n\nSee you there! 🏀",
+      "photos": []
     }
   ],
   "fees": [
