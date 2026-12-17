@@ -64,30 +64,47 @@
   window.MBNews = { render: function (t) { return render(t).join(""); } };
 
   /* ---------- Home page: format League News ---------- */
-  function formatNews(root) {
-    root.querySelectorAll(".news-item *:not([data-mb-done])").forEach(function (el) {
-      if (el.closest(".news-photos")) return;
-      // only plain-text elements (text and <br> only)
-      for (var i = 0; i < el.childNodes.length; i++) {
-        var n = el.childNodes[i];
-        if (n.nodeType === 1 && n.tagName !== "BR") return;
-      }
-      var text = "";
-      el.childNodes.forEach(function (n) { text += n.nodeType === 3 ? n.nodeValue : "\n"; });
-      el.setAttribute("data-mb-done", "1");
-      if (!HAS_FORMAT.test(text)) return;
-      var blocks = render(text);
-      if (!blocks.length) return;
-      if (blocks.length === 1 && blocks[0].indexOf("<p>") === 0) {
-        el.innerHTML = blocks[0].slice(3, -4);           // one paragraph: keep the element as it is
-        el.classList.add("mb-inline");
+  // Finds every run of plain text (text + <br>) inside a post, wherever main.js put it,
+  // and swaps it for the formatted version.
+  function formatRun(parent, nodes) {
+    var text = "";
+    nodes.forEach(function (n) { text += n.nodeType === 3 ? n.nodeValue : "\n"; });
+    text = text.replace(/^\s*\n|\n\s*$/g, "");
+    if (!text.trim() || !HAS_FORMAT.test(text.trim())) return;
+    var blocks = render(text.trim());
+    if (!blocks.length) return;
+    var wholeEl = nodes.length === parent.childNodes.length && parent !== document.body;
+    if (blocks.length === 1 && blocks[0].indexOf("<p>") === 0) {
+      var inner = blocks[0].slice(3, -4);
+      if (wholeEl) { parent.innerHTML = inner; parent.classList.add("mb-inline"); parent.setAttribute("data-mb-done", "1"); return; }
+      var span = document.createElement("span");
+      span.className = "mb-inline"; span.setAttribute("data-mb-done", "1"); span.innerHTML = inner;
+      parent.insertBefore(span, nodes[0]); nodes.forEach(function (n) { n.remove(); });
+    } else {
+      var div = document.createElement("div");
+      div.setAttribute("data-mb-done", "1");
+      div.innerHTML = blocks.join("");
+      if (wholeEl && parent.tagName !== "DIV") {           // e.g. a <p>: swap it for a div so lists are allowed
+        div.className = (parent.className ? parent.className + " " : "") + "mb-rich";
+        parent.replaceWith(div);
       } else {
-        var div = document.createElement("div");          // several blocks: swap in a div
-        div.className = (el.className ? el.className + " " : "") + "mb-rich";
-        div.setAttribute("data-mb-done", "1");
-        div.innerHTML = blocks.join("");
-        el.replaceWith(div);
+        div.className = "mb-rich";
+        parent.insertBefore(div, nodes[0]); nodes.forEach(function (n) { n.remove(); });
+        if (wholeEl) parent.setAttribute("data-mb-done", "1");
       }
+    }
+  }
+  function formatNews(root) {
+    root.querySelectorAll(".news-item, .news-item *").forEach(function (el) {
+      if (el.hasAttribute("data-mb-done") || el.closest(".news-photos") || el.closest("[data-mb-done]") ||
+          /^(SCRIPT|STYLE|BUTTON|IMG|A|TIME|H1|H2|H3)$/.test(el.tagName)) return;
+      var runs = [], cur = [];
+      Array.prototype.slice.call(el.childNodes).forEach(function (n) {
+        if (n.nodeType === 3 || (n.nodeType === 1 && n.tagName === "BR")) cur.push(n);
+        else { if (cur.length) runs.push(cur); cur = []; }
+      });
+      if (cur.length) runs.push(cur);
+      runs.forEach(function (r) { formatRun(el, r); });
     });
   }
 
